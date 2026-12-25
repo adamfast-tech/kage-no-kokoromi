@@ -16,7 +16,7 @@ Jouer : https://adamfast-tech.github.io/kage-no-kokoromi/
 - `js/lumiere.js` : trois lumières et matières de l'arme, reflets de l'acier
 - `js/mesure.js` : mesure de fluidité, page ouverte avec `?mesure`
 - `js/decor.js`, `js/terrain.js` : allée, torii, guerrier, relief
-- `modeles/` : arme et textures, fabriquées par `outils/manches.py` puis `outils/arme.py` (Blender en Python, `bpy` et `scipy`)
+- `modeles/` : arme et textures, fabriquées par `outils/manches.py` puis `outils/arme.py` (Blender en Python ; `bpy`, `numpy`, `Pillow`). `outils/source/` : main de départ et calcul de la prise (`scipy`)
 - `CREDITS.md` : sources et licences
 - `docs/` : références et captures par étape
 - `banc/` : test des effets sur un appareil
