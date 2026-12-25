@@ -29,12 +29,13 @@ export class Brume {
       float mur(float z){float m=${MURS[0].toFixed(1)};${MURS.slice(1).map((z, i) => `if(z<${((z+MURS[i])/2).toFixed(1)})m=${z.toFixed(1)};`).join('')}return z-m;}
       float dens(vec3 p,out float n){float y=max(p.y-sol(p.z),0.),d=mur(p.z);n=texture(tN,p*vec3(.055,.082,.055)+vec3(uT*.0075,-uT*.0025,uT*.0125)).r;
         float r=.010+.055*exp(-y*1.1)*(.3+1.4*n);if(abs(d)<4.6){d/=1.15+.5*n;r+=2.6*exp(-d*d-max(0.,y-4.5)*.35)*smoothstep(.16,.62,n+.22*exp(-y*.5));}return r;}
-      void main(){vec4 v=iP*vec4(vec3(u,texture2D(tD,u).r)*2.-1.,1.);vec3 w=(iV*vec4(v.xyz/v.w,1.)).xyz,d=w-C;float L=min(length(d),50.);d=normalize(d);float j=fract(neuf(gl_FragCoord.xy)+uI*.0687),c=dot(d,S),g=.62,ph=.10+(1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.085;vec3 a=vec3(0.);float T=1.,t0=0.;
+      void main(){vec4 v=iP*vec4(vec3(u,texture2D(tD,u).r)*2.-1.,1.);vec3 w=(iV*vec4(v.xyz/v.w,1.)).xyz,d=w-C;float L=min(length(d),50.);d=normalize(d);float j=fract(neuf(gl_FragCoord.xy)+uI*.0687),c=dot(d,S),g=.62,ph=.10+(1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.085;vec3 a=vec3(0.);float T=1.,t0=0.,om=.97,mu=0.;
         // pas réguliers dans le monde, fins dans les murs et larges ailleurs : rien de ce qui est caché derrière ne laisse de trace
-        for(int i=0;i<46;i++){if(t0>=L||T<.012)break;float wz=abs(mur(C.z+d.z*t0)),st=.34+.085*t0;st=wz<3.3?min(st,.40):min(st,max(.40,(wz-3.3)/max(abs(d.z),.15)+.05));st=min(st,L-t0);float t=t0+st*j;t0+=st;if(t<.35)continue;vec3 p=C+d*t;float n,n2,b,b2;float r=dens(p,n)+.014*smoothstep(18.,46.,t);float o=ouvre(p,n,b);r=r*o*(1.+.9*b*o);if(r*st<.0006)continue;
-          vec3 P=p+S*.9+vec3(0.,.25,0.);float om=.97;if(abs(mur(P.z))<4.6){float q=dens(P,n2);if(q>.12)q*=ouvre(p+S*.9,n2,b2);om=exp(-q*.75);}float vis=texture(tL,(p-VO)/VT).r;
-          vec3 s=vec3(1.24,.93,.60)*(ph*3.1*vis*om)+vec3(.245,.312,.372)*(.55+.45*om)+vec3(.50,.35,.20)*b*.25;s*=.52+.96*n;float e=exp(-r*st);a+=T*(1.-e)*s;T*=e;}
-        gl_FragColor=vec4(a,max(0.,(T-.03)/.97));}` }); }
+        for(int i=0;i<40;i++){if(t0>=L)break;float wz=abs(mur(C.z+d.z*t0)),st=.42+.10*t0;float fin=.36+.022*t0;st=wz<3.3?min(st,fin):min(st,max(fin,(wz-3.3)/max(abs(d.z),.15)+.05));st=min(st,L-t0);float t=t0+st*j;t0+=st;if(t<.35)continue;vec3 p=C+d*t;float n,n2,b,b2;float r=dens(p,n)+.014*smoothstep(18.,46.,t);float o=ouvre(p,n,b);r=r*o*(1.+.9*b*o);if(r*st<.0006)continue;
+          // ombre de la brume sur elle-même : un pas sur deux, elle varie lentement
+          vec3 P=p+S*.9+vec3(0.,.25,0.);if(abs(mur(P.z))>=4.6){om=.97;mu=0.;}else if((mu=1.-mu)>.5){float q=dens(P,n2);if(q>.12)q*=ouvre(p+S*.9,n2,b2);om=exp(-q*.75);}float vis=texture(tL,(p-VO)/VT).r;
+          vec3 s=vec3(1.24,.93,.60)*(ph*3.1*vis*om)+vec3(.245,.312,.372)*(.55+.45*om)+vec3(.50,.35,.20)*b*.25;s*=.52+.96*n;float e=exp(-r*st);if(T*e<.03){a+=T*s;T=0.;break;}a+=T*(1.-e)*s;T*=e;}
+        gl_FragColor=vec4(a,T);}` }); }
   coupe(o, f, s) { const n = new THREE.Vector3().crossVectors(f, s).normalize(); if (this.coupes.length >= NC) this.coupes.shift(); this.coupes.push({ o: o.clone(), f: f.clone(), s: s.clone(), n, a: 0 }); }
   avance(dt) { for (const c of this.coupes) c.a += dt; this.coupes = this.coupes.filter(c => c.a < DUREE+FERME); this.u.nC.value = this.coupes.length; for (let i = 0; i < NC; i++) { const c = this.coupes[i], w = c ? largeur(c.a) : 0; this.u.cN.value[i].w = w; if (!c) continue; this.u.cO.value[i].set(c.o.x, c.o.y, c.o.z, c.a); this.u.cN.value[i].set(c.n.x, c.n.y, c.n.z, w); this.u.cF.value[i].set(c.f.x, c.f.y, c.f.z, 0); this.u.cS.value[i].set(c.s.x, c.s.y, c.s.z, 0); } }
   // peut-on franchir le mur situé en z ? Oui si une coupe assez ouverte l'a touché de près
