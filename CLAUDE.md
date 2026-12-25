@@ -15,7 +15,7 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - Ennemis, sorts, équipements, niveaux et dialogues dans des fichiers JSON, jamais dans le code.
 - Les textes affichés viennent d'Adam. S'il en manque un, écrire `[TEXTE]`.
 - Pas de phare, pas de cloche géante : réflexes connus du modèle.
-- 60 i/s visés sur iPhone. Compteur toujours disponible. Aucun chiffre du cloud ne vaut pour l'iPhone.
+- 60 i/s visés sur iPhone. Mesuré le 25/12/2026 sur celui d'Adam, scène du banc : 58 à 60 i/s tous effets activés jusqu'à 200 %, 51 à 59 à 300 %. Rester en WebGL. Compteur toujours disponible. Aucun chiffre du cloud ne vaut pour l'iPhone.
 
 ## Ordre de travail
 
@@ -28,9 +28,22 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 7. Si un élément reste faux après quelques retouches, le jeter et le refaire.
 8. Fin d'étape : plus rien de nouveau, seulement bugs et fluidité. Puis dire ce qui reste faible et ce qui n'a pas pu être vérifié.
 
+## Lumière, métal, mouvement, son
+
+- **Acier** : il ne montre que ce qui l'entoure. Prévoir un environnement et deux ou trois panneaux clairs que seule la lame reflète, sinon elle devient noire.
+- **Trois lumières** : une principale chaude, de côté ; un appoint froid environ cinq fois plus faible ; un contre-jour qui découpe les mains et le guerrier.
+- **Test du gris** : passer la capture en gris. Si l'œil ne trouve pas le sabre ou le guerrier en une seconde, corriger la lumière avant les couleurs.
+- **Trois tailles de détail partout** : grandes formes, objets, usure des objets.
+- **Métal lourd** : aucun rebond. La lame s'arrête net, avec un tassement de 3 images.
+- **Un coup = deux sons** : un grave pour le poids, un aigu court pour le contact. Sons fabriqués par calcul, sans échantillon.
+- **Dans la brume, le son est étouffé. La coupe l'ouvre.** Un vrai silence juste avant les grands moments.
+- **Contrôles en chiffres** : distance lame-décor et pieds-sol à chaque image, saut de luminosité d'une image à l'autre, i/s le plus bas. Donner les cinq pires moments, pas « ça a l'air bon ».
+
 S'arrêter à chaque étape du plan et attendre l'accord d'Adam.
 
 ## Retours d'Adam
+
+Un seul changement à la fois. Après deux corrections ratées : lister trois causes possibles et tester chacune.
 
 Les ranger en trois listes : à pousser, à supprimer, à ne pas toucher. Montrer l'ancienne et la nouvelle version côte à côte. Si l'ancienne gagne quelque part, reprendre cette partie.
 
