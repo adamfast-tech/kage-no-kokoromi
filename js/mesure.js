@@ -1,4 +1,5 @@
 // Mesure de fluidité sur l'appareil : ouvrir la page avec ?mesure. Absente du jeu normal.
+import * as THREE from 'three';
 const T0 = window.__MESURE || 3000, attends = ms => new Promise(r => setTimeout(r, ms));
 export async function mesure({ J, brume, sabre, scene, pas, image, coup, actif, R, cadre }) {
   for (const id of ['aide', 'tourne']) document.getElementById(id).style.display = 'none';
@@ -19,6 +20,8 @@ export async function mesure({ J, brume, sabre, scene, pas, image, coup, actif, 
   await essai('ombres de contact', () => actif.ao = false, () => actif.ao = true);
   await essai('lissage des bords réduit', () => cadre(pc, 2, 2), () => cadre(pc));
   await essai('arbres', () => arbres.forEach(a => a.visible = false), () => arbres.forEach(a => a.visible = true));
+  const simple = new THREE.MeshBasicMaterial({ color: 0x3a4038 }), decor = []; scene.traverse(o => { let q = o, arme = false; while (q) { arme ||= q === sabre.g; q = q.parent; } if (o.isMesh && !arme) decor.push([o, o.material]); });
+  await essai('matières du décor', () => decor.forEach(([o]) => o.material = simple), () => decor.forEach(([o, m]) => o.material = m));
   await essai('bras et sabre', () => sabre.g.visible = false, () => sabre.g.visible = true);
   await essai('ombre du sabre', () => R.shadowMap.autoUpdate = false, () => R.shadowMap.autoUpdate = true);
   // même réglage qu'au début : un écart trahit la chauffe du téléphone

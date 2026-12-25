@@ -1,34 +1,44 @@
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { decor } from './decor.js';
-import { Brume, largeur } from './brume.js';
+import { Brume, rayons, largeur } from './brume.js';
 import { Sabre } from './sabre.js';
-import { Eclairage, matieres, pourDecor, reflets, repere } from './lumiere.js';
+import { Eclairage, matieres, reflets, repere } from './lumiere.js';
+import { JOUR, ciel, matieresDecor } from './matieres.js';
 import { sol, MURS, FIN, DEBUT } from './terrain.js';
 const $ = i => document.getElementById(i), TEST = window.__TEST, SOLEIL = new THREE.Vector3(-.52, .50, -.80).normalize();
 const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!TEST }); document.body.prepend(R.domElement);
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(56, 1, .04, 140); scene.background = new THREE.Color(.62, .635, .65); scene.add(cam);
-const J = { x: 0, z: DEBUT, cap: 0, v: 0, vx: 0, recul: 0, bloque: 0, marche: 0 }, E = { avance: 0, tourne: 0, touches: new Set() }, brume = new Brume(SOLEIL), sabre = new Sabre(); scene.add(sabre.g);
-const soleil = new THREE.DirectionalLight(0xffffff, 3.2); soleil.position.copy(SOLEIL).multiplyScalar(60).add(new THREE.Vector3(0, 0, -28)); soleil.target.position.set(0, 0, -28); soleil.castShadow = true; Object.assign(soleil.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 130 }); soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -.0008; soleil.shadow.normalBias = .05; soleil.shadow.radius = 3; scene.add(soleil, soleil.target, new THREE.HemisphereLight(0xffffff, 0x6d6d6d, 1.15));
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(56, 1, .04, 140); scene.add(cam, ciel(SOLEIL));
+const J = { x: 0, z: DEBUT, cap: 0, v: 0, vx: 0, recul: 0, bloque: 0, marche: 0 }, E = { avance: 0, tourne: 0, touches: new Set() }, brume = new Brume(SOLEIL), sabre = new Sabre(), sTrace = new THREE.Scene(); scene.add(sabre.g); sTrace.add(sabre.trace);
+const soleil = new THREE.DirectionalLight(JOUR.soleil, JOUR.force); soleil.position.copy(SOLEIL).multiplyScalar(60).add(new THREE.Vector3(0, 0, -28)); soleil.target.position.set(0, 0, -28); soleil.castShadow = true; Object.assign(soleil.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 130 }); soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -.0008; soleil.shadow.normalBias = .05; soleil.shadow.radius = 3; scene.add(soleil, soleil.target, new THREE.HemisphereLight(JOUR.ciel, JOUR.terre, JOUR.ambiance));
 
 // ---------- image ----------
 const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}', PA = { tD: {value: null}, iP: {value: new THREE.Matrix4()}, P: {value: new THREE.Matrix4()}, R: {value: new THREE.Vector2()} };
-const qAO = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: PA, vertexShader: VS, fragmentShader: `varying vec2 u;uniform sampler2D tD;uniform mat4 iP,P;uniform vec2 R;vec3 vp(vec2 q){vec4 p=iP*vec4(vec3(q,texture2D(tD,q).r)*2.-1.,1.);return p.xyz/p.w;}float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+const qAO = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: PA, vertexShader: VS, fragmentShader: `varying vec2 u;uniform sampler2D tD;uniform mat4 iP,P;uniform vec2 R;vec3 vp(vec2 q){vec4 p=iP*vec4(vec3(q,texture2D(tD,q).r)*2.-1.,1.);return p.xyz/p.w;}float neuf(vec2 p){vec2 q=mod(floor(p),3.);float i=q.x+q.y*3.;return (mod(i*4.,9.)+.5)/9.;}
   void main(){if(texture2D(tD,u).r>.99999){gl_FragColor=vec4(1.);return;}vec3 p=vp(u);vec2 e=1./R;vec3 a=vp(u+vec2(e.x,0.))-p,b=p-vp(u-vec2(e.x,0.)),c=vp(u+vec2(0.,e.y))-p,d=p-vp(u-vec2(0.,e.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
-  float rad=clamp(-p.z*.12,.035,.6),s=0.,j=ign(gl_FragCoord.xy)*6.283;vec2 k=vec2(P[0][0],P[1][1])*.5*rad/-p.z;for(int i=0;i<14;i++){float f=(float(i)+.5)/14.,g=j+float(i)*2.39996;vec3 v=vp(u+vec2(cos(g),sin(g))*k*sqrt(f))-p;float q=dot(v,v);s+=max(dot(n,v)/sqrt(q+1e-7)-.12,0.)*max(1.-q/(rad*rad),0.);}gl_FragColor=vec4(vec3(pow(clamp(1.-s/14.*3.6,0.,1.),1.4)),1.);}` }));
+  float rad=clamp(-p.z*.12,.035,.6),s=0.,j=neuf(gl_FragCoord.xy)*6.283;vec2 k=vec2(P[0][0],P[1][1])*.5*rad/-p.z;for(int i=0;i<14;i++){float f=(float(i)+.5)/14.,g=j+float(i)*2.39996;vec3 v=vp(u+vec2(cos(g),sin(g))*k*sqrt(f))-p;float q=dot(v,v);s+=max(dot(n,v)/sqrt(q+1e-7)-.12,0.)*max(1.-q/(rad*rad),0.);}gl_FragColor=vec4(vec3(pow(clamp(1.-s/14.*3.6,0.,1.),1.4)),1.);}` }));
 const qMix = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { c: {value: null}, a: {value: null}, f: {value: null}, tD: PA.tD, H: PA.R }, vertexShader: VS, fragmentShader: `varying vec2 u;uniform sampler2D c,a,f,tD;uniform vec2 H;
   float pr(float z){return smoothstep(42.5,32.5,z);}float zd(vec2 q){return 1./(1.00001-texture2D(tD,q).r);}
   // bord de l'arme : la brume s'arrête en fondu sur un pixel et prend la profondeur du fond, sinon la silhouette crénelle
-  void main(){vec3 o=texture2D(c,u).rgb;float z=zd(u),Z[16],mx=z,pres=pr(z)*2.;for(int i=0;i<16;i++){int x=i&3,y=i>>2;float q=zd(u+(vec2(float(x),float(y))-1.5)/H);Z[i]=q;if((x==1||x==2)&&(y==1||y==2)){pres+=pr(q);mx=max(mx,q);}}pres/=6.;if(pres>.01&&pres<.99)z=mx;
-    float s=0.,W=0.;vec4 F=vec4(0.);for(int i=0;i<16;i++){vec2 q=u+(vec2(float(i&3),float(i>>2))-1.5)/H;float w=exp(-abs(Z[i]-z)/z*30.)+1e-4;s+=texture2D(a,q).r*w;F+=texture2D(f,q)*w;W+=w;}s/=W;F/=W;F=mix(F,vec4(0.,0.,0.,1.),pres);if(W<.02)s=1.;gl_FragColor=vec4(o*s*F.a+F.rgb,1.);}` }));
-const qBrume = new FullScreenQuad(brume.m), sortie = new OutputPass; sortie.renderToScreen = true;
+  void main(){vec3 o=texture2D(c,u).rgb;float z=zd(u),Z[16],mx=z,pres=pr(z)*2.;vec2 g=u*H-.5,b0=floor(g),fr=g-b0;      // lectures calées sur les points calculés à mi-taille : pas de brume qui bave ; moyenne exacte d'un damier de 3 x 3
+    for(int i=0;i<16;i++){int x=i&3,y=i>>2;float q=zd((b0+vec2(float(x),float(y))-.5)/H);Z[i]=q;if((x==1||x==2)&&(y==1||y==2)){pres+=pr(q);mx=max(mx,q);}}pres/=6.;if(pres>.01&&pres<.99)z=mx;
+    float s=0.,W=0.;vec4 F=vec4(0.);for(int i=0;i<16;i++){vec2 k=vec2(float(i&3),float(i>>2))-1.,q=(b0+k+.5)/H,t=min(2.-abs(k-fr),1.);float r=abs(Z[i]-z)/z*30.,w=t.x*t.y*(exp(-r)+.004/(1.+r*r));s+=texture2D(a,q).r*w;F+=texture2D(f,q)*w;W+=w;}s/=W;F/=W;F=mix(F,vec4(0.,0.,0.,1.),pres);gl_FragColor=vec4(o*s*F.a+F.rgb,1.);}` }));
+const qBrume = new FullScreenQuad(brume.m);
+// dernière passe : lisse les contours en escalier (brume claire contre tronc sombre), puis tons film
+const qFin = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { t: {value: null}, e: {value: new THREE.Vector2()} }, vertexShader: VS, fragmentShader: `varying vec2 u;uniform sampler2D t;uniform vec2 e;vec3 l(vec2 q){return texture2D(t,q).rgb;}float y(vec3 c){float g=dot(c,vec3(.3,.59,.11));return g/(g+.45);}
+  void main(){vec3 m=l(u);float M=y(m),a=y(l(u+vec2(-.5,-.5)*e)),b=y(l(u+vec2(.5,-.5)*e)),c=y(l(u+vec2(-.5,.5)*e)),d=y(l(u+vec2(.5,.5)*e)),lo=min(M,min(min(a,b),min(c,d))),hi=max(M,max(max(a,b),max(c,d)));
+    if(hi-lo>max(.035,hi*.10)){vec2 k=vec2(c+d-a-b,a+c-b-d);float n=1./(min(abs(k.x),abs(k.y))+max((a+b+c+d)*.03,.008));k=clamp(k*n,-6.,6.)*e;vec3 A=.5*(l(u+k*(1./3.-.5))+l(u+k*(2./3.-.5))),B=A*.5+.25*(l(u-k*.5)+l(u+k*.5));float Y=y(B);m=Y<lo||Y>hi?A:B;}
+    gl_FragColor=vec4(m,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`, depthTest: false, depthWrite: false }));
+
 const HF = { type: THREE.HalfFloatType, depthBuffer: false }, rtS = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }), rtA = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), rtF = new THREE.WebGLRenderTarget(4, 4, HF), rtC = new THREE.WebGLRenderTarget(4, 4, HF); rtS.depthTexture = new THREE.DepthTexture(4, 4);
 const DMAX = Math.min(devicePixelRatio, 2); let DPR = TEST ? TEST.dpr : DMAX, FB = 2; const actif = { ao: true, brume: true };
 function taille() { const w = innerWidth, h = innerHeight; R.setPixelRatio(DPR); R.setSize(w, h, false); const a = Math.max(2, w*DPR|0), b = Math.max(2, h*DPR|0); rtS.setSize(a, b); rtC.setSize(a, b); rtA.setSize(a>>1, b>>1); rtF.setSize(a/FB|0, b/FB|0); PA.R.value.set(a>>1, b>>1); cam.aspect = w/h; cam.fov = w < h ? 72 : 56; cam.updateProjectionMatrix(); }
 function image() { cache(J.z); R.setRenderTarget(rtS); R.render(scene, cam); PA.tD.value = brume.u.tD.value = rtS.depthTexture; PA.P.value.copy(cam.projectionMatrix); PA.iP.value.copy(cam.projectionMatrixInverse); brume.u.iP.value.copy(cam.projectionMatrixInverse); brume.u.iV.value.copy(cam.matrixWorld); brume.u.C.value.setFromMatrixPosition(cam.matrixWorld);
-  R.setRenderTarget(rtA); if (actif.ao) qAO.render(R); else { R.setClearColor(0xffffff, 1); R.clear(); } R.setRenderTarget(rtF); if (actif.brume) qBrume.render(R); else { R.setClearColor(0, 1); R.clear(); } const q = qMix.material.uniforms; q.c.value = rtS.texture; q.a.value = rtA.texture; q.f.value = rtF.texture; R.setRenderTarget(rtC); qMix.render(R); sortie.render(R, null, rtC, 0, false); }
+  R.setRenderTarget(rtA); if (actif.ao) qAO.render(R); else { R.setClearColor(0xffffff, 1); R.clear(); } R.setRenderTarget(rtF); if (actif.brume) qBrume.render(R); else { R.setClearColor(0, 1); R.clear(); } const q = qMix.material.uniforms; q.c.value = rtS.texture; q.a.value = rtA.texture; q.f.value = rtF.texture; R.setRenderTarget(rtC); qMix.render(R); if (sabre.trace.visible) { sabre.trace.matrix.copy(sabre.g.matrixWorld); R.autoClear = false; R.render(sTrace, cam); R.autoClear = true; } const w = qFin.material.uniforms; w.t.value = rtC.texture; w.e.value.set(1/rtC.width, 1/rtC.height); brume.u.uI.value = (brume.u.uI.value+1)%64; R.setRenderTarget(null); qFin.render(R); }
 
 // ---------- commandes : pouce gauche pour marcher, geste à droite pour couper ----------
 const doigts = new Map(), manche = $('manche'); let aide = { g: 0, d: 0 }; const fini = () => { if (aide.g && aide.d) $('aide').classList.add('fini'); };
@@ -55,9 +65,9 @@ let cache = () => {}, troncs = [], lum;
 const doux = (a, b, x) => { x = borne((x-a)/(b-a), 0, 1); return x*x*(3-2*x); };
 function clarte() { const p = cam.position, h = Math.hypot(SOLEIL.x, SOLEIL.z), dx = SOLEIL.x/h, dz = SOLEIL.z/h; let v = 1; for (const [x, z, e] of troncs) { const a = x-p.x, b = z-p.z, t = a*dx+b*dz; if (t > 0 && t*SOLEIL.y/h < 22) v = Math.min(v, doux(.45*e, .95*e, Math.abs(a*dz-b*dx))); }
   let ferme = 0; for (const m of MURS) ferme = Math.max(ferme, 1-doux(1.5, 6, Math.abs(p.z-m-1.5))); const o = Math.max(0, ...brume.coupes.map(c => largeur(c.a)/1.48)); return [(.35+.65*v)*(1-.55*ferme*(1-o)), ferme*Math.max(0, ...brume.coupes.map(c => doux(0, .12, c.a)*(1-doux(.25, 1.6, c.a))))]; }
-try { ({ cache, troncs } = decor(scene)); scene.traverse(o => o.isMesh && o !== sabre.trace && pourDecor(o.material)); await sabre.charge('modeles/arme.glb', await matieres('modeles', reflets(R))); lum = new Eclairage(scene, SOLEIL);
+try { ({ cache, troncs } = decor(scene, await matieresDecor('modeles/decor', SOLEIL))); await sabre.charge('modeles/arme.glb', await matieres('modeles', reflets(R))); lum = new Eclairage(scene, SOLEIL);
   // profondeur vue du soleil : les troncs coupent les rayons dans la brume
-  const l = soleil.shadow.camera.clone(); l.position.copy(soleil.position); l.lookAt(soleil.target.position); l.updateMatrixWorld(); l.updateProjectionMatrix(); const rt = new THREE.WebGLRenderTarget(1536, 1536); rt.depthTexture = new THREE.DepthTexture(1536, 1536); sabre.g.visible = false; R.shadowMap.needsUpdate = true; R.setRenderTarget(rt); R.render(scene, l); sabre.g.visible = true; brume.u.tL.value = rt.depthTexture; brume.u.LM.value.multiplyMatrices(l.projectionMatrix, l.matrixWorldInverse); 
+  const l = soleil.shadow.camera.clone(); l.position.copy(soleil.position); l.lookAt(soleil.target.position); l.updateMatrixWorld(); l.updateProjectionMatrix(); const rt = new THREE.WebGLRenderTarget(1536, 1536); rt.depthTexture = new THREE.DepthTexture(1536, 1536); sabre.g.visible = false; R.shadowMap.needsUpdate = true; R.setRenderTarget(rt); R.render(scene, l); sabre.g.visible = true; brume.u.tL.value = rayons(R, rt.depthTexture, new THREE.Matrix4().multiplyMatrices(l.projectionMatrix, l.matrixWorldInverse)); rt.dispose();
   // ombres du décor figées ici ; ensuite seule l'arme projette la sienne
   soleil.shadow.autoUpdate = false; scene.traverse(o => { if (o.isMesh) o.castShadow = false; }); sabre.g.traverse(o => { if (o.isMesh && o !== sabre.trace) o.castShadow = true; }); R.shadowMap.autoUpdate = true; taille(); $('msg').remove();
   if (TEST) Object.assign(window, { __J: J, __E: E, __pas: pas, __image: image, __coup: coup, __brume: brume, __sabre: sabre, __R: R, __zoom: (f, p) => { cam.fov = f; cam.rotation.x = p; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }, __lum: lum, __scene: scene, __pret: 1 });
