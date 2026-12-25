@@ -21,8 +21,8 @@ const qAO = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: PA, vertexSh
 const qMix = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { c: {value: null}, a: {value: null}, f: {value: null}, tD: PA.tD, H: PA.R }, vertexShader: VS, fragmentShader: `varying vec2 u;uniform sampler2D c,a,f,tD;uniform vec2 H;
   float pr(float z){return smoothstep(42.5,32.5,z);}float zd(vec2 q){return 1./(1.00001-texture2D(tD,q).r);}
   // bord de l'arme : la brume s'arrête en fondu sur un pixel et prend la profondeur du fond, sinon la silhouette crénelle
-  void main(){vec3 o=texture2D(c,u).rgb;vec2 e=.5/H;float z=zd(u),z1=zd(u+vec2(e.x,0.)),z2=zd(u-vec2(e.x,0.)),z3=zd(u+vec2(0.,e.y)),z4=zd(u-vec2(0.,e.y)),pres=(pr(z)*2.+pr(z1)+pr(z2)+pr(z3)+pr(z4))/6.;if(pres>.01&&pres<.99)z=max(max(max(z1,z2),max(z3,z4)),z);
-    float s=0.,W=0.;vec4 F=vec4(0.);for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){vec2 q=u+(vec2(x,y)+.5)/H;float w=exp(-abs(zd(q)-z)/z*30.)+1e-4;s+=texture2D(a,q).r*w;F+=texture2D(f,q)*w;W+=w;}s/=W;F/=W;F=mix(F,vec4(0.,0.,0.,1.),pres);if(W<.02)s=1.;gl_FragColor=vec4(o*s*F.a+F.rgb,1.);}` }));
+  void main(){vec3 o=texture2D(c,u).rgb;float z=zd(u),Z[16],mx=z,pres=pr(z)*2.;for(int i=0;i<16;i++){int x=i&3,y=i>>2;float q=zd(u+(vec2(float(x),float(y))-1.5)/H);Z[i]=q;if((x==1||x==2)&&(y==1||y==2)){pres+=pr(q);mx=max(mx,q);}}pres/=6.;if(pres>.01&&pres<.99)z=mx;
+    float s=0.,W=0.;vec4 F=vec4(0.);for(int i=0;i<16;i++){vec2 q=u+(vec2(float(i&3),float(i>>2))-1.5)/H;float w=exp(-abs(Z[i]-z)/z*30.)+1e-4;s+=texture2D(a,q).r*w;F+=texture2D(f,q)*w;W+=w;}s/=W;F/=W;F=mix(F,vec4(0.,0.,0.,1.),pres);if(W<.02)s=1.;gl_FragColor=vec4(o*s*F.a+F.rgb,1.);}` }));
 const qBrume = new FullScreenQuad(brume.m), sortie = new OutputPass; sortie.renderToScreen = true;
 const HF = { type: THREE.HalfFloatType, depthBuffer: false }, rtS = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }), rtA = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), rtF = new THREE.WebGLRenderTarget(4, 4, HF), rtC = new THREE.WebGLRenderTarget(4, 4, HF); rtS.depthTexture = new THREE.DepthTexture(4, 4);
 const DMAX = Math.min(devicePixelRatio, 2); let DPR = TEST ? TEST.dpr : DMAX, FB = 2; const actif = { ao: true, brume: true };
@@ -68,6 +68,6 @@ try { ({ cache, troncs } = decor(scene)); scene.traverse(o => o.isMesh && o !== 
     const boucle = t => { const dt = Math.min(.05, (t-av)/1000); av = t; pas(dt); image(); n++;
       if (t-t0 > 1000) { const f = n*1000/(t-t0); $('ips').textContent = `${Math.round(f)} i/s · ${Math.round(DPR*100)} %`; n = 0; t0 = t;
         if (t-debut > 3000 && !document.hidden) { bon = f > 56 ? bon+1 : 0;
-          if (f < 48 && DPR > .8) { DPR = Math.max(.8, DPR*.85); taille(); libre = t+repos*1000; repos = Math.min(120, repos*2); } else if (bon >= 4 && t > libre && DPR < DMAX) { DPR = Math.min(DMAX, DPR/.85); taille(); bon = 0; } } }
+          if (f < 54 && DPR > .8) { DPR = Math.max(.8, DPR*.85); taille(); libre = t+repos*1000; repos = Math.min(120, repos*2); } else if (bon >= 4 && t > libre && DPR < DMAX) { DPR = Math.min(DMAX, DPR/.85); taille(); bon = 0; } } }
       requestAnimationFrame(boucle); }; requestAnimationFrame(boucle); }
 } catch (e) { const m = $('msg'); if (m) m.textContent = 'La 3D n’a pas pu démarrer : '+e.message; window.__err = e.stack || String(e); console.error(e); }

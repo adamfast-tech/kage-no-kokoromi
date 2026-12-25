@@ -19,6 +19,7 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - Version grise allégée, même jour, même iPhone : 60 i/s à 200 % face au mur, 60 avec quatre coupes ouvertes, 50 à 300 %. Presque tout le coût vient de la brume ; arbres, sabre et ombres de contact ne pèsent rien. Netteté plafonnée à 200 %. Marge estimée pour les lumières : 3 ms par image dans le pire cas.
 - Fait le 25/12/2026 : lumière et matières du katana, des mains et des manches. Le décor est encore gris : c'est la suite. Le décor ne voit que la lumière `soleil` ; l'arme a ses trois lumières à elle (`js/lumiere.js`).
 - Modèle de l'arme : ne pas retoucher le GLB à la main, modifier `outils/arme.py` et le relancer. Les coudes sont écrits à deux endroits : `outils/bras.py` et `js/sabre.js`.
+- 48 i/s sur l'iPhone d'Adam avec la première version de l'arme : triangles d'environ un pixel, chacun calculé plusieurs fois. Allégée à image égale (397 000 triangles par image ramenés à 139 000). Un triangle doit couvrir plusieurs pixels ; compter les ombres, qui redessinent tout. Nouvelle mesure attendue.
 - Refaire la mesure sur l'iPhone (page ouverte avec `?mesure`) après chaque étape. Sous 55 i/s à 200 % : alléger avant d'ajouter.
 
 ## Ordre de travail
@@ -28,7 +29,7 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 3. Lumière, puis matières, puis petits détails. La moitié de l'effort sur un seul objet : le katana et les mains.
 4. Version laide mais jouable tôt, puis un robot qui joue tout seul et note où ça bloque, scintille ou ralentit.
 5. Contrôle : 12 captures en jeu, zoom à 200 % à trois endroits au hasard, images qui se suivent pour repérer les scintillements. Corriger les trois pires défauts. Trois tours.
-6. Critique par un sous-agent neuf qui n'a rien construit : pieds qui flottent, objets qui se traversent, pièces qui disparaissent, matière plastique.
+6. Critique par un sous-agent neuf qui n'a rien construit : pieds qui flottent, objets qui se traversent, pièces qui disparaissent, matière plastique, formes répétées, tissu qui traverse le corps, pieds qui glissent, lumière plate.
 7. Si un élément reste faux après quelques retouches, le jeter et le refaire.
 8. Fin d'étape : plus rien de nouveau, seulement bugs et fluidité. Puis dire ce qui reste faible et ce qui n'a pas pu être vérifié.
 
@@ -40,6 +41,7 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - **Aucun blanc brûlé** : mesurer les pixels les plus clairs, ne pas juger à l'œil.
 - **Test du gris** : passer la capture en gris. Si l'œil ne trouve pas le sabre ou le guerrier en une seconde, corriger la lumière avant les couleurs.
 - **Trois tailles de détail partout** : grandes formes, objets, usure des objets.
+- **La matière suit la forme** : mousse et poussière sur les faces tournées vers le haut, humidité en bas, usure sur les arêtes et là où l'on marche. Jamais une texture uniforme.
 - **Métal lourd** : aucun rebond. La lame s'arrête net, avec un tassement de 3 images.
 - **Un coup = deux sons** : un grave pour le poids, un aigu court pour le contact. Sons fabriqués par calcul, sans échantillon, joués une image après le contact, jamais avant.
 - **Dans la brume, le son est étouffé. La coupe l'ouvre.** Un vrai silence juste avant les grands moments.

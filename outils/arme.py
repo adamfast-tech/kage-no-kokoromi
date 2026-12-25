@@ -114,7 +114,7 @@ def carte_tresse():
     Image.fromarray((np.clip(srgb, 0, 1)*255+.5).astype('u1')).save(f"{SORTIE}/tresse.webp", quality=92, method=6); Image.fromarray(((Nn*.5+.5)*255+.5).astype('u1')).save(f"{SORTIE}/tresse_relief.webp", quality=95, method=6)
 RX, RZ = 1.83, 1.35
 def poignee():
-    A, N = 72, 230; V = []; al = np.linspace(0, 2*np.pi, 2001); pt = np.stack([RX*np.cos(al), RZ*np.sin(al)], 1); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pt, axis=0), axis=1))]; s /= s[-1]; ang = np.interp(np.linspace(0, 1, A+1), s, al)
+    A, N = 48, 112; V = []; al = np.linspace(0, 2*np.pi, 2001); pt = np.stack([RX*np.cos(al), RZ*np.sin(al)], 1); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pt, axis=0), axis=1))]; s /= s[-1]; ang = np.interp(np.linspace(0, 1, A+1), s, al)
     ys = np.linspace(HAUT, BASP, N+1); a = np.linspace(0, 4*QUART, A+1); f = a > 2*QUART
     for y in ys:
         g = 1-.055*np.sin(np.pi*(y-HAUT)/(BASP-HAUT)); uu = a-QUART-f*2*QUART; z = np.where(f, tresse(uu, np.full(A+1, y-HAUT), 1)[0], tresse(uu, np.full(A+1, y-HAUT), 0)[0]); z = np.clip(z, 0, 1)*.5
@@ -187,10 +187,11 @@ def manche(cote):
     long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(T, axis=0), axis=2).mean(1))]); X = np.array([(np.cos(2*np.pi*i/NU)*5, long[j], np.sin(2*np.pi*i/NU)*5) for j in range(K) for i in range(NU)]); ext = np.repeat(np.arange(K) >= J, NU); d = np.repeat(long-long[J+1], NU)
     use = np.clip(gauss(d, .35)+.35*lisse(.55, .8, bruit(X, .35, 2)), 0, 1); base = np.array([.020, .031, .062])*(1+.5*(bruit(X, .5, 4)-.5)+.35*(bruit(X, 2.4, 5)-.5))[:, None]; C = base*(1-use[:, None]*.6)+np.array([.085, .10, .135])*use[:, None]*.6
     couture = gauss(d-1.15, .10)*ext; C = C*(1-couture[:, None]*.55); C = np.where(ext[:, None], C, np.array([.40, .385, .35])*(.85+.3*bruit(X, 1.3, 6))[:, None])          # doublure écrue
-    U = np.array([(i/NU, long[j]-long[J+1]) for j in range(K) for i in range(NU)])        # v = 0 à l'ourlet, en cm
+    fin_ = objet('fin', V, F); Nf = normales(fin_).reshape(K, NU, 3)[:, ::2].reshape(-1, 3); bpy.data.objects.remove(fin_); garde = (np.arange(K*NU).reshape(K, NU)[:, ::2]).ravel(); V, C, ext = V[garde], C[garde], ext[garde]; NU2 = NU//2; F2 = [(j*NU2+i, j*NU2+(i+1)%NU2, (j+1)*NU2+(i+1)%NU2, (j+1)*NU2+i) for j in range(K-1) for i in range(NU2)]; F = F2 if F[0][1] == 1 else [q[::-1] for q in F2]
+    U = np.array([(i/NU2, long[j]-long[J+1]) for j in range(K) for i in range(NU2)])        # v = 0 à l'ourlet, en cm
     def uv(ix, m):
         u = U[ix].copy(); q = u.reshape(-1, 4, 2); sp = q[:, :, 0].max(1)-q[:, :, 0].min(1) > .5; q[sp, :, 0] = np.where(q[sp, :, 0] < .5, q[sp, :, 0]+1, q[sp, :, 0]); return u*[24, 1/1.75]
-    o = objet("tissu_"+cote, V, F, uv=uv, couleur=np.c_[C, np.where(ext, .86, .9)]); at = o.data.attributes.new("_bras", "FLOAT", "POINT"); at.data.foreach_set("value", lisse(12.5, 23.5, (V-po)@ax).astype('f4')); return o
+    o = objet("tissu_"+cote, V, F, uv=uv, couleur=np.c_[C, np.where(ext, .86, .9)]); at = o.data.attributes.new("_bras", "FLOAT", "POINT"); at.data.foreach_set("value", lisse(12.5, 23.5, (V-po)@ax).astype('f4')); o.data.normals_split_custom_set_from_vertices([tuple(q) for q in Nf]); return o
 manches = [manche('droite'), manche('gauche')]
 def carte_tissu():                                      # armure toile, fils irréguliers ; une répétition = 1 cm
     n_ = 256; f = 14; x, y = np.meshgrid((np.arange(n_)+.5)/n_, (np.arange(n_)+.5)/n_); per = lambda q, g, s: np.interp(q*g%g, np.arange(g+1), np.r_[(r := np.random.default_rng(s).random(g)), r[0]])
@@ -224,6 +225,17 @@ def ombre_de(obs, faiseurs, sans_bras):
         if c == 'peau': w = np.zeros(len(v)); o.data.attributes['_bras'].data.foreach_get('value', w); po = D['poignet']*[1, 1, 1 if 'droite' in o.name else -1]+[0, 0 if 'droite' in o.name else ECART_G, 0]; ax = n((D['coude']-D['poignet'])*[1, 1, 1 if 'droite' in o.name else -1]); nuit = 1-.90*lisse(2.0, 9.0, (v-po)@ax)        # l'avant-bras s'assombrit en entrant dans la manche
         C[:, :3] *= np.stack([oc**.72, oc**1.12, oc**1.2], 1)*nuit[:, None] if c == 'peau' else oc[:, None]; teinte(o, C); print(o.name, 'ombre moyenne', out.mean().round(2), 'min', out.min().round(2))
 carte_lame(); carte_tresse(); carte_tissu(); ombre()
+
+# ---------- allègement : un triangle doit couvrir plusieurs pixels, sinon la carte graphique calcule tout trois ou quatre fois ----------
+def alleger(o, ratio):                                  # moins de triangles ; couleurs, normales et poids repris sur le modèle fin
+    v, nn = sommets(o), normales(o); F = [tuple(p.vertices) for p in o.data.polygons]; B = BVHTree.FromPolygons([tuple(q) for q in v], F); C = np.empty(len(v)*4, 'f4'); o.data.color_attributes['Col'].data.foreach_get('color', C); C = C.reshape(-1, 4); w = np.zeros(len(v), 'f4'); at = o.data.attributes.get('_bras'); at and at.data.foreach_get('value', w)
+    d = o.modifiers.new('d', 'DECIMATE'); d.ratio = ratio; m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); P = np.array([q.co[:] for q in m.vertices]); G = [tuple(p.vertices) for p in m.polygons]; nom = o.name; bpy.data.objects.remove(o); N, K, W = [], [], []
+    for p in P:
+        q, _, f, _ = B.find_nearest(p); i = list(F[f]); r = 1/(np.linalg.norm(v[i]-np.array(q), axis=1)+1e-4)**2; r /= r.sum(); N.append(n(r@nn[i])); K.append(r@C[i]); W.append(r@w[i])
+    e = objet(nom, P, G, couleur=np.array(K)); e.data.normals_split_custom_set_from_vertices([tuple(q) for q in N])
+    if at is not None: a = e.data.attributes.new('_bras', 'FLOAT', 'POINT'); a.data.foreach_set('value', np.array(W, 'f4'))
+for c in ('droite', 'gauche'): alleger(bpy.data.objects['peau_'+c], .27)
+alleger(bpy.data.objects['fer_tsuba'], .45)
 for o in bpy.data.objects: o.scale = (.01,)*3
 bpy.ops.export_scene.gltf(filepath=f"{SORTIE}/arme.glb", export_apply=True, export_yup=False, export_normals=True, export_texcoords=True, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_attributes=True, export_materials='EXPORT')
 from compacter import compacter; compacter(f"{SORTIE}/arme.glb")
