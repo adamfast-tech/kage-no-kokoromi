@@ -16,6 +16,7 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - Les textes affichés viennent d'Adam. S'il en manque un, écrire `[TEXTE]`.
 - Pas de phare, pas de cloche géante : réflexes connus du modèle.
 - 60 i/s visés sur iPhone. Mesuré le 25/12/2026 sur celui d'Adam, scène du banc : 58 à 60 i/s tous effets activés jusqu'à 200 %, 51 à 59 à 300 %. Rester en WebGL. Compteur toujours disponible. Aucun chiffre du cloud ne vaut pour l'iPhone.
+- Version grise du 25/12/2026 : 48 i/s à 80 % (netteté minimale), donc trop lourde. Mesure par élément sur l'appareil : ouvrir la page avec `?mesure`. Pas de lumière ni de matières tant que 55 i/s à 200 % ne sont pas tenus face au mur de brume.
 
 ## Ordre de travail
 
@@ -40,6 +41,8 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - **Contrôles en chiffres** : distance lame-décor et pieds-sol à chaque image, saut de luminosité d'une image à l'autre, i/s le plus bas. Donner les cinq pires moments, pas « ça a l'air bon ».
 
 S'arrêter à chaque étape du plan et attendre l'accord d'Adam.
+
+Pour chaque réglage, viser un chiffre et laisser la méthode libre. Tester une fois ce qui a changé, tout tester une fois en fin d'étape. Ne faire que ce qui est demandé ; lister le reste à la fin.
 
 ## Retours d'Adam
 

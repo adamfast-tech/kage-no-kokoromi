@@ -23,9 +23,13 @@ export function decor(scene) {
   for (const m of marches) { let x = -1.5; while (x < 1.4) { const w = Math.min(.8+.7*alea(), 1.5-x); const b = bloc(w-.02, m.h+.1, m.p+.05, m.z*7+x, .045); b.translate(x+w/2, m.y-m.h/2-.05+(alea()-.5)*.018, m.z); L.push(b); x += w; } }
   pose(mergeGeometries(L), mP);
   // cèdres géants
-  const troncs = [0, 1, 2].map(k => { const c = new THREE.CylinderGeometry(1, 1, 1, 40, 56, true); return deforme(c, (x, y, z) => { const v = y+.5, a = Math.atan2(z, x), Y = Math.pow(v, 1.7)*26, r = .62*(1-.018*Y)+.62*Math.exp(-Y*1.5)*(1+.55*Math.sin(a*(4+k)+k*2)), e = (bruit(Math.cos(a)*7+k*9, Y*.35, Math.sin(a)*7)-.5)*.10+(bruit(Math.cos(a)*18, Y*.8+k, Math.sin(a)*18)-.5)*.05; return [Math.cos(a)*(r+e)+.12*Math.sin(Y*.18+k), Y-.35, Math.sin(a)*(r+e)]; }); });
+  // deux finesses : détaillée au bord de l'allée, légère derrière, où la brume efface le relief
+  const troncs = [[40, 56], [18, 20]].map(([nx, ny]) => [0, 1, 2].map(k => { const c = new THREE.CylinderGeometry(1, 1, 1, nx, ny, true); return deforme(c, (x, y, z) => { const v = y+.5, a = Math.atan2(z, x), Y = Math.pow(v, 1.7)*26, r = .62*(1-.018*Y)+.62*Math.exp(-Y*1.5)*(1+.55*Math.sin(a*(4+k)+k*2)), e = (bruit(Math.cos(a)*7+k*9, Y*.35, Math.sin(a)*7)-.5)*.10+(bruit(Math.cos(a)*18, Y*.8+k, Math.sin(a)*18)-.5)*.05; return [Math.cos(a)*(r+e)+.12*Math.sin(Y*.18+k), Y-.35, Math.sin(a)*(r+e)]; }); }));
   const place = []; for (let z = 3; z > -74; z -= 3.6+alea()*1.8) for (const s of [-1, 1]) { place.push([s*(3.5+alea()*.9), z+alea()*1.6, .9+.35*alea()]); place.push([s*(7.5+alea()*3), z-1+alea()*2, .8+.5*alea()]); if (alea() < .8) place.push([s*(13+alea()*9), z+alea()*3, .8+.5*alea()]); }
-  troncs.forEach((c, k) => { const p = place.filter((_, i) => i%3 === k), I = new THREE.InstancedMesh(c, mT, p.length); p.forEach(([x, z, e], i) => { const b = Math.max(0, Math.abs(x)-1.7); O.position.set(x, sol(z)-.1+Math.min(1.6, b*b*.035), z); O.rotation.set((alea()-.5)*.03, alea()*6.3, (alea()-.5)*.03); O.scale.set(e, 1, e); O.updateMatrix(); I.setMatrixAt(i, O.matrix); }); I.castShadow = I.receiveShadow = true; I.frustumCulled = false; scene.add(I); });
+  const mA = mT.clone(); mA.side = THREE.FrontSide; mA.shadowSide = THREE.DoubleSide;
+  // rangés du plus loin au plus près : ceux qui sont derrière la caméra sortent du compte (voir `cache`)
+  const arbres = [0, 1, 2].flatMap(k => { const lots = [[], []]; place.filter((_, i) => i%3 === k).forEach(([x, z, e]) => { const b = Math.max(0, Math.abs(x)-1.7); O.position.set(x, sol(z)-.1+Math.min(1.6, b*b*.035), z); O.rotation.set((alea()-.5)*.03, alea()*6.3, (alea()-.5)*.03); O.scale.set(e, 1, e); O.updateMatrix(); lots[Math.abs(x) < 5 ? 0 : 1].push([z, O.matrix.clone()]); });
+    return lots.map((l, f) => { l.sort((a, b) => a[0]-b[0]); const I = new THREE.InstancedMesh(troncs[f][k], mA, l.length); l.forEach(([, m], i) => I.setMatrixAt(i, m)); I.castShadow = I.receiveShadow = true; I.frustumCulled = false; I.userData.z = l.map(q => q[0]); scene.add(I); return I; }); });
   // rochers moussus
   const R = []; for (let i = 0; i < 46; i++) { const s = alea() < .5 ? -1 : 1, x = s*(1.85+alea()*2.4), z = 3-alea()*66, e = .14+.38*alea()*alea(), r = new THREE.IcosahedronGeometry(e, 4), q = alea()*90; deforme(r, (a, b, c) => { const f = 1+(bruit(a/e*1.3+q, b/e*1.3, c/e*1.3)-.5)*.75; return [a*f*1.25, b*f*.75, c*f]; }); r.translate(x, sol(z)+e*.2+Math.min(1.6, Math.pow(Math.abs(x)-1.7, 2)*.035), z); r.deleteAttribute('uv'); R.push(r); } pose(mergeGeometries(R), mS);
   // torii
@@ -38,6 +42,8 @@ export function decor(scene) {
     const c = (a, b, h, y, n = 6) => pose(new THREE.CylinderGeometry(a, b, h, n), mP, 0, y, 0, 0, G); c(.33, .4, .2, .1); c(.13, .175, .85, .62, 28); c(.33, .19, .18, 1.13); for (let k = 0; k < 6; k++) pose(new THREE.BoxGeometry(.06, .3, .06), mP, Math.sin(k*1.047)*.22, 1.37, Math.cos(k*1.047)*.22, k*1.047, G);
     pose(new THREE.LatheGeometry([[0,-.01],[.22,-.01],[.45,0],[.45,.05],[.37,.07],[.23,.14],[.13,.23],[.07,.34],[0,.35]].map(q => new THREE.Vector2(...q)), 6), mP, 0, 1.53, 0, 0, G); pose(new THREE.SphereGeometry(.085, 24, 16).scale(1, 1.3, 1), mP, 0, 1.94, 0, 0, G); }
   scene.add(guerrier(gris(.16), gris(.22), pose));
+  // le regard ne se retourne jamais : au-delà de 7 m derrière la caméra, plus rien à dessiner
+  return z => { for (const I of arbres) { const Z = I.userData.z; let n = Z.length; while (n && Z[n-1] > z+7) n--; I.count = n; } };
 }
 
 // Silhouette au bout de l'allée : casque, masque, armure. Pas de visage.

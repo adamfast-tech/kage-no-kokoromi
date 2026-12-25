@@ -21,10 +21,10 @@ const qMix = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { c: {value
   void main(){vec3 o=texture2D(c,u).rgb;float z=1./(1.00001-texture2D(tD,u).r),s=0.,W=0.;vec4 F=vec4(0.);for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){vec2 q=u+(vec2(x,y)+.5)/H;float w=exp(-abs(1./(1.00001-texture2D(tD,q).r)-z)/z*30.)+1e-4;s+=texture2D(a,q).r*w;F+=texture2D(f,q)*w;W+=w;}s/=W;F/=W;float pres=smoothstep(1.7,1.3,-(iP*vec4(u*2.-1.,texture2D(tD,u).r*2.-1.,1.)).z/(iP*vec4(u*2.-1.,texture2D(tD,u).r*2.-1.,1.)).w);F=mix(F,vec4(0.,0.,0.,1.),pres);if(W<.02)s=1.;gl_FragColor=vec4(o*s*F.a+F.rgb,1.);}` }));
 const qBrume = new FullScreenQuad(brume.m), sortie = new OutputPass; sortie.renderToScreen = true;
 const HF = { type: THREE.HalfFloatType, depthBuffer: false }, rtS = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }), rtA = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }), rtF = new THREE.WebGLRenderTarget(4, 4, HF), rtC = new THREE.WebGLRenderTarget(4, 4, HF); rtS.depthTexture = new THREE.DepthTexture(4, 4);
-let DPR = TEST ? TEST.dpr : Math.min(devicePixelRatio, 2);
-function taille() { const w = innerWidth, h = innerHeight; R.setPixelRatio(DPR); R.setSize(w, h, false); const a = Math.max(2, w*DPR|0), b = Math.max(2, h*DPR|0); rtS.setSize(a, b); rtC.setSize(a, b); rtA.setSize(a>>1, b>>1); rtF.setSize(a>>1, b>>1); PA.R.value.set(a>>1, b>>1); cam.aspect = w/h; cam.fov = w < h ? 72 : 56; cam.updateProjectionMatrix(); }
-function image() { R.setRenderTarget(rtS); R.render(scene, cam); PA.tD.value = brume.u.tD.value = rtS.depthTexture; PA.P.value.copy(cam.projectionMatrix); PA.iP.value.copy(cam.projectionMatrixInverse); brume.u.iP.value.copy(cam.projectionMatrixInverse); brume.u.iV.value.copy(cam.matrixWorld); brume.u.C.value.setFromMatrixPosition(cam.matrixWorld);
-  R.setRenderTarget(rtA); qAO.render(R); R.setRenderTarget(rtF); qBrume.render(R); const q = qMix.material.uniforms; q.c.value = rtS.texture; q.a.value = rtA.texture; q.f.value = rtF.texture; R.setRenderTarget(rtC); qMix.render(R); sortie.render(R, null, rtC, 0, false); }
+const DMAX = Math.min(devicePixelRatio, 2); let DPR = TEST ? TEST.dpr : DMAX, FB = 2; const actif = { ao: true, brume: true };
+function taille() { const w = innerWidth, h = innerHeight; R.setPixelRatio(DPR); R.setSize(w, h, false); const a = Math.max(2, w*DPR|0), b = Math.max(2, h*DPR|0); rtS.setSize(a, b); rtC.setSize(a, b); rtA.setSize(a>>1, b>>1); rtF.setSize(a/FB|0, b/FB|0); PA.R.value.set(a>>1, b>>1); cam.aspect = w/h; cam.fov = w < h ? 72 : 56; cam.updateProjectionMatrix(); }
+function image() { if (!R.shadowMap.needsUpdate) cache(J.z); R.setRenderTarget(rtS); R.render(scene, cam); PA.tD.value = brume.u.tD.value = rtS.depthTexture; PA.P.value.copy(cam.projectionMatrix); PA.iP.value.copy(cam.projectionMatrixInverse); brume.u.iP.value.copy(cam.projectionMatrixInverse); brume.u.iV.value.copy(cam.matrixWorld); brume.u.C.value.setFromMatrixPosition(cam.matrixWorld);
+  R.setRenderTarget(rtA); if (actif.ao) qAO.render(R); else { R.setClearColor(0xffffff, 1); R.clear(); } R.setRenderTarget(rtF); if (actif.brume) qBrume.render(R); else { R.setClearColor(0, 1); R.clear(); } const q = qMix.material.uniforms; q.c.value = rtS.texture; q.a.value = rtA.texture; q.f.value = rtF.texture; R.setRenderTarget(rtC); qMix.render(R); sortie.render(R, null, rtC, 0, false); }
 
 // ---------- commandes : pouce gauche pour marcher, geste à droite pour couper ----------
 const doigts = new Map(), manche = $('manche'); let aide = { g: 0, d: 0 }; const fini = () => { if (aide.g && aide.d) $('aide').classList.add('fini'); };
@@ -46,9 +46,18 @@ function pas(dt) { temps += dt; const k = c => E.touches.has(c) ? 1 : 0, av = bo
   if (sabre.avance(dt, Math.abs(J.v)/2.5, temps)) { dir.set(0, .03, -1).transformDirection(cam.matrixWorld); sW.copy(sabre.s).transformDirection(cam.matrixWorld); brume.coupe(cam.position, dir, sW); J.recul = 1; }
   brume.avance(dt); brume.u.uT.value = temps; }
 
-try { decor(scene); await sabre.charge('modeles/arme.glb');
+let cache = () => {};
+try { cache = decor(scene); await sabre.charge('modeles/arme.glb');
   // profondeur vue du soleil : les troncs coupent les rayons dans la brume
   const l = soleil.shadow.camera.clone(); l.position.copy(soleil.position); l.lookAt(soleil.target.position); l.updateMatrixWorld(); l.updateProjectionMatrix(); const rt = new THREE.WebGLRenderTarget(1536, 1536); rt.depthTexture = new THREE.DepthTexture(1536, 1536); cam.visible = false; R.setRenderTarget(rt); R.render(scene, l); cam.visible = true; brume.u.tL.value = rt.depthTexture; brume.u.LM.value.multiplyMatrices(l.projectionMatrix, l.matrixWorldInverse); R.shadowMap.needsUpdate = true; taille(); $('msg').remove();
   if (TEST) Object.assign(window, { __J: J, __E: E, __pas: pas, __image: image, __coup: coup, __brume: brume, __sabre: sabre, __R: R, __zoom: (f, p) => { cam.fov = f; cam.rotation.x = p; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }, __pret: 1 });
-  else { addEventListener('resize', taille); setTimeout(() => $('tourne').style.opacity = 0, 5000); let av = performance.now(), n = 0, t0 = av; const boucle = t => { const dt = Math.min(.05, (t-av)/1000); av = t; pas(dt); image(); n++; if (t-t0 > 1000) { const f = n*1000/(t-t0); $('ips').textContent = `${Math.round(f)} i/s · ${Math.round(DPR*100)} %`; if (f < 45 && DPR > .8) { DPR = Math.max(.8, DPR*.85); taille(); } n = 0; t0 = t; } requestAnimationFrame(boucle); }; requestAnimationFrame(boucle); }
+  else if (/[?&]mesure/.test(location.search)) (await import('./mesure.js')).mesure({ J, brume, sabre, scene, pas, image, coup, actif, R, cadre: (d, fb = 2, ms = 4) => { DPR = d; FB = fb; if (rtS.samples !== ms) { rtS.samples = ms; rtS.dispose(); } taille(); } });
+  else { addEventListener('resize', taille); setTimeout(() => $('tourne').style.opacity = 0, 5000);
+    // netteté automatique : baisse si l'image rame, remonte quand ça va mieux (attente doublée après chaque échec)
+    let av = performance.now(), n = 0, t0 = av, bon = 0, repos = 15, libre = 0; const debut = av;
+    const boucle = t => { const dt = Math.min(.05, (t-av)/1000); av = t; pas(dt); image(); n++;
+      if (t-t0 > 1000) { const f = n*1000/(t-t0); $('ips').textContent = `${Math.round(f)} i/s · ${Math.round(DPR*100)} %`; n = 0; t0 = t;
+        if (t-debut > 3000 && !document.hidden) { bon = f > 56 ? bon+1 : 0;
+          if (f < 48 && DPR > .8) { DPR = Math.max(.8, DPR*.85); taille(); libre = t+repos*1000; repos = Math.min(120, repos*2); } else if (bon >= 4 && t > libre && DPR < DMAX) { DPR = Math.min(DMAX, DPR/.85); taille(); bon = 0; } } }
+      requestAnimationFrame(boucle); }; requestAnimationFrame(boucle); }
 } catch (e) { const m = $('msg'); if (m) m.textContent = 'La 3D n’a pas pu démarrer : '+e.message; window.__err = e.stack || String(e); console.error(e); }
