@@ -1,18 +1,20 @@
 # Kage no kokoromi
 
-Banc d'essai d'un jeu de samouraï au rendu réaliste, en Three.js, sans framework ni étape de build.
+Jeu de samouraï à la première personne : un sabre qui fend la brume. Three.js, sans framework ni étape de build.
 
-Ouvrir : https://adamfast-tech.github.io/kage-no-kokoromi/
+Jouer : https://adamfast-tech.github.io/kage-no-kokoromi/
 
-## Étape 1 : mesurer l'iPhone
-
-Couper le mode économie d'énergie, ouvrir le lien, toucher « Tester cet appareil », copier le résultat.
-
-## Installer sur iPhone
-
-Safari › Partager › Sur l'écran d'accueil.
+- **Étape en cours** : version grise (volumes, caméra, coupe de la brume).
+- **iPhone** : pouce gauche pour marcher et tourner, geste à droite pour couper.
+- **PC** : flèches ou ZQSD, glisser la souris pour couper, espace pour une coupe directe.
 
 ## Fichiers
 
-- `scene.js` : scène, matières, effets, test de l'appareil
+- `js/jeu.js` : image, commandes, partie
+- `js/brume.js` : brume et coupes
+- `js/sabre.js` : bras et katana
+- `js/decor.js`, `js/terrain.js` : allée, torii, guerrier, relief
+- `modeles/arme.glb` : fabriqué par `outils/mains_et_sabre.py` (Blender en Python)
+- `docs/` : références et captures par étape
+- `banc/` : test des effets sur un appareil
 - `lib/` : Three.js 0.187.0 (MIT, voir `lib/LICENSE-three.txt`)
