@@ -43,7 +43,7 @@ export function decor(scene) {
     pose(new THREE.LatheGeometry([[0,-.01],[.22,-.01],[.45,0],[.45,.05],[.37,.07],[.23,.14],[.13,.23],[.07,.34],[0,.35]].map(q => new THREE.Vector2(...q)), 6), mP, 0, 1.53, 0, 0, G); pose(new THREE.SphereGeometry(.085, 24, 16).scale(1, 1.3, 1), mP, 0, 1.94, 0, 0, G); }
   scene.add(guerrier(gris(.16), gris(.22), pose));
   // le regard ne se retourne jamais : au-delà de 7 m derrière la caméra, plus rien à dessiner
-  return z => { for (const I of arbres) { const Z = I.userData.z; let n = Z.length; while (n && Z[n-1] > z+7) n--; I.count = n; } };
+  return { troncs: place, cache: z => { for (const I of arbres) { const Z = I.userData.z; let n = Z.length; while (n && Z[n-1] > z+7) n--; I.count = n; } } };
 }
 
 // Silhouette au bout de l'allée : casque, masque, armure. Pas de visage.

@@ -20,6 +20,7 @@ export async function mesure({ J, brume, sabre, scene, pas, image, coup, actif, 
   await essai('lissage des bords réduit', () => cadre(pc, 2, 2), () => cadre(pc));
   await essai('arbres', () => arbres.forEach(a => a.visible = false), () => arbres.forEach(a => a.visible = true));
   await essai('bras et sabre', () => sabre.g.visible = false, () => sabre.g.visible = true);
+  await essai('ombre du sabre', () => R.shadowMap.autoUpdate = false, () => R.shadowMap.autoUpdate = true);
   // même réglage qu'au début : un écart trahit la chauffe du téléphone
   brume.avance(99); cadre(p2); const fin = await ips('même réglage qu’au début'); ligne(`Mur de brume, ${p2*100} %, à la fin`, fin);
   const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); L.push(`Écran ${innerWidth}×${innerHeight}, densité ${devicePixelRatio}`, `GPU : ${x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'inconnu'}`);

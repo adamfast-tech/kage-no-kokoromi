@@ -17,6 +17,8 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - Pas de phare, pas de cloche géante : réflexes connus du modèle.
 - 60 i/s visés sur iPhone. Mesuré le 25/12/2026 sur celui d'Adam, scène du banc : 58 à 60 i/s tous effets activés jusqu'à 200 %, 51 à 59 à 300 %. Rester en WebGL. Compteur toujours disponible. Aucun chiffre du cloud ne vaut pour l'iPhone.
 - Version grise allégée, même jour, même iPhone : 60 i/s à 200 % face au mur, 60 avec quatre coupes ouvertes, 50 à 300 %. Presque tout le coût vient de la brume ; arbres, sabre et ombres de contact ne pèsent rien. Netteté plafonnée à 200 %. Marge estimée pour les lumières : 3 ms par image dans le pire cas.
+- Fait le 25/12/2026 : lumière et matières du katana, des mains et des manches. Le décor est encore gris : c'est la suite. Le décor ne voit que la lumière `soleil` ; l'arme a ses trois lumières à elle (`js/lumiere.js`).
+- Modèle de l'arme : ne pas retoucher le GLB à la main, modifier `outils/arme.py` et le relancer. Les coudes sont écrits à deux endroits : `outils/bras.py` et `js/sabre.js`.
 - Refaire la mesure sur l'iPhone (page ouverte avec `?mesure`) après chaque étape. Sous 55 i/s à 200 % : alléger avant d'ajouter.
 
 ## Ordre de travail
