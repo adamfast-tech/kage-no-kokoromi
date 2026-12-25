@@ -16,7 +16,8 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - Les textes affichés viennent d'Adam. S'il en manque un, écrire `[TEXTE]`.
 - Pas de phare, pas de cloche géante : réflexes connus du modèle.
 - 60 i/s visés sur iPhone. Mesuré le 25/12/2026 sur celui d'Adam, scène du banc : 58 à 60 i/s tous effets activés jusqu'à 200 %, 51 à 59 à 300 %. Rester en WebGL. Compteur toujours disponible. Aucun chiffre du cloud ne vaut pour l'iPhone.
-- Version grise du 25/12/2026 : 48 i/s à 80 % (netteté minimale), donc trop lourde. Mesure par élément sur l'appareil : ouvrir la page avec `?mesure`. Pas de lumière ni de matières tant que 55 i/s à 200 % ne sont pas tenus face au mur de brume.
+- Version grise allégée, même jour, même iPhone : 60 i/s à 200 % face au mur, 60 avec quatre coupes ouvertes, 50 à 300 %. Presque tout le coût vient de la brume ; arbres, sabre et ombres de contact ne pèsent rien. Netteté plafonnée à 200 %. Marge estimée pour les lumières : 3 ms par image dans le pire cas.
+- Refaire la mesure sur l'iPhone (page ouverte avec `?mesure`) après chaque étape. Sous 55 i/s à 200 % : alléger avant d'ajouter.
 
 ## Ordre de travail
 
@@ -31,14 +32,16 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 
 ## Lumière, métal, mouvement, son
 
-- **Acier** : il ne montre que ce qui l'entoure. Prévoir un environnement et deux ou trois panneaux clairs que seule la lame reflète, sinon elle devient noire.
+- **Acier** : il ne montre que ce qui l'entoure. Prévoir un environnement et des panneaux clairs et noirs que seule la lame reflète : les clairs l'allument, les noirs dessinent ses arêtes.
 - **Trois lumières** : une principale chaude, de côté ; un appoint froid environ cinq fois plus faible ; un contre-jour qui découpe les mains et le guerrier.
+- **La lumière ne change que pour une raison** : la coupe la laisse entrer, la brume qui se referme la retire.
+- **Aucun blanc brûlé** : mesurer les pixels les plus clairs, ne pas juger à l'œil.
 - **Test du gris** : passer la capture en gris. Si l'œil ne trouve pas le sabre ou le guerrier en une seconde, corriger la lumière avant les couleurs.
 - **Trois tailles de détail partout** : grandes formes, objets, usure des objets.
 - **Métal lourd** : aucun rebond. La lame s'arrête net, avec un tassement de 3 images.
-- **Un coup = deux sons** : un grave pour le poids, un aigu court pour le contact. Sons fabriqués par calcul, sans échantillon.
+- **Un coup = deux sons** : un grave pour le poids, un aigu court pour le contact. Sons fabriqués par calcul, sans échantillon, joués une image après le contact, jamais avant.
 - **Dans la brume, le son est étouffé. La coupe l'ouvre.** Un vrai silence juste avant les grands moments.
-- **Contrôles en chiffres** : distance lame-décor et pieds-sol à chaque image, saut de luminosité d'une image à l'autre, i/s le plus bas. Donner les cinq pires moments, pas « ça a l'air bon ».
+- **Contrôles en chiffres** : distance lame-décor et pieds-sol à chaque image, saut de luminosité d'une image à l'autre, i/s le plus bas. Donner les cinq pires moments, pas « ça a l'air bon ». Provoquer un défaut exprès : si le contrôle ne le voit pas, c'est le contrôle qui est cassé.
 
 S'arrêter à chaque étape du plan et attendre l'accord d'Adam.
 
@@ -46,7 +49,7 @@ Pour chaque réglage, viser un chiffre et laisser la méthode libre. Tester une 
 
 ## Retours d'Adam
 
-Un seul changement à la fois. Après deux corrections ratées : lister trois causes possibles et tester chacune.
+Un seul changement à la fois. S'il sent un défaut sans pouvoir le nommer : trois versions côte à côte, un seul nombre changé. Après deux corrections ratées : lister trois causes possibles et tester chacune.
 
 Les ranger en trois listes : à pousser, à supprimer, à ne pas toucher. Montrer l'ancienne et la nouvelle version côte à côte. Si l'ancienne gagne quelque part, reprendre cette partie.
 

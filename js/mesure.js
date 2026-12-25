@@ -12,7 +12,7 @@ export async function mesure({ J, brume, sabre, scene, pas, image, coup, actif, 
   const p2 = Math.min(2, max); cadre(p2);
   for (const [x, y] of [[-.7, -.7], [.8, -.5], [1, .1], [0, -1]]) { coup(x, y); for (let i = 0; i < 48; i++) pas(1/60); } ligne(`Quatre coupes ouvertes, ${p2*100} %`, await ips('quatre coupes'));
   // coût de chaque élément, là où la carte graphique est à la peine
-  const [pc, fc] = S.find(q => q[1] < 54) || S[S.length-1]; cadre(pc); const ref = (await ips('référence')).f; L.push(`Gain si allégé, à ${pc*100} % (base ${ref.toFixed(0)}) :`);
+  const [pc, fc] = S.find(q => q[1] < 54) || S[S.length-1]; cadre(pc); const ref = (await ips('référence')).f; L.push(`Gain si allégé, quatre coupes ouvertes, à ${pc*100} % (base ${ref.toFixed(0)}) :`);
   const essai = async (nom, on, off) => { on(); const m = await ips('sans '+nom); off(); L.push(`  ${nom} : ${m.f-ref >= 0 ? '+' : ''}${(m.f-ref).toFixed(0)}`); };
   await essai('brume', () => actif.brume = false, () => actif.brume = true);
   await essai('brume plus grossière', () => cadre(pc, 3), () => cadre(pc));
