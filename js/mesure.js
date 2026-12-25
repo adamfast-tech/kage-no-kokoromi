@@ -1,17 +1,29 @@
-// Mesure de fluidité sur l'appareil : ouvrir la page avec ?mesure. Absente du jeu normal.
+// Mesure de fluidité sur l'appareil. Absente du jeu normal.
+// ?mesure : 25 s, à 200 % ; ?mesure=long : 4 min de jeu automatique, pour voir l'effet de la chauffe ; ?mesure=details : coût de chaque élément (chauffe beaucoup)
 import * as THREE from 'three';
-const T0 = window.__MESURE || 3000, attends = ms => new Promise(r => setTimeout(r, ms));
+import { Nettete } from './nettete.js';
+const T0 = window.__MESURE || 3000, MODE = new URLSearchParams(location.search).get('mesure'), attends = ms => new Promise(r => setTimeout(r, ms));
 export async function mesure({ J, brume, sabre, scene, pas, image, coup, actif, R, cadre }) {
   for (const id of ['aide', 'tourne']) document.getElementById(id).style.display = 'none';
-  const etat = document.getElementById('ips'), arbres = scene.children.filter(o => o.isInstancedMesh), L = []; let durees = [], avant = 0, stop = false, marche = null;
-  const boucle = t => { if (avant) durees.push(t-avant); avant = t; if (marche) marche(t); image(); if (!stop) requestAnimationFrame(boucle); };
+  const etat = document.getElementById('ips'), arbres = scene.children.filter(o => o.isInstancedMesh), L = []; let durees = [], avant = 0, stop = false, marche = null, rien = false;
+  const boucle = t => { if (avant) durees.push(t-avant); avant = t; if (marche) marche(t); if (!rien) image(); if (!stop) requestAnimationFrame(boucle); };
   const ips = async nom => { etat.textContent = `Mesure : ${nom}`; await attends(T0*.3); durees = []; await attends(T0*.7); while (durees.length < 3) await attends(50); const d = durees.slice().sort((a, b) => a-b), s = d.reduce((a, b) => a+b, 0); return { f: 1000*d.length/s, bas: 1000/d[Math.min(d.length-1, Math.floor(d.length*.98))] }; };
   const ligne = (nom, m) => L.push(`${nom} : ${m.f.toFixed(0)} i/s (creux ${m.bas.toFixed(0)})`);
-  J.z = -6.7; pas(.016); cadre(1); requestAnimationFrame(boucle); await attends(T0*.5);
-  const max = Math.min(devicePixelRatio, 3), paliers = [1, 1.5, 2, 3].filter(p => p <= max+.01), S = [];
+  const max = Math.min(devicePixelRatio, 3), p2 = Math.min(2, max), S = []; J.z = -6.7; pas(.016); cadre(p2);
+  // écran libre : rythme maximal que Safari accorde, sans rien dessiner. À 30, le téléphone se bride lui-même
+  const libre = async quand => { rien = true; const m = await ips('écran libre'); rien = false; L.push(`Écran libre, ${quand} : ${m.f.toFixed(0)} i/s`); return m.f; };
+  requestAnimationFrame(boucle); await attends(T0*.5); await libre('au début');
+  if (MODE === 'long') { const auto = new Nettete(p2), D = 80*T0, debut = performance.now(); let av = 0, ts = 0, n = 0, tm = 0, nm = 0, bas = 99, z = 2.4, prochain = 0, i = 0, d = p2;
+    await new Promise(fini => { marche = t => { ts ||= t; tm ||= t; const dt = Math.min(.05, av ? (t-av)/1000 : .016); av = t; n++; nm++; z -= 2.2*dt; if (z < -46) { z = 2.4; brume.avance(99); } J.x = J.cap = 0; J.z = z; if (t > prochain) { prochain = t+1900; coup(...[[-.7, -.7], [.8, -.5], [1, .1], [0, -1]][i++%4]); } pas(dt);
+        if (t-ts > 1000) { const f = n*1000/(t-ts); bas = Math.min(bas, f); n = 0; ts = t; const q = auto.seconde(f, t/1000); if (q !== d) { d = q; cadre(d); } const s = Math.round((t-debut)/1000); etat.textContent = `Mesure longue : ${s} s sur ${D/1000}`; }
+        if (t-tm > D/8) { const s = Math.round((t-debut)/1000); L.push(`${Math.floor(s/60)}:${String(s%60).padStart(2, '0')} : ${(nm*1000/(t-tm)).toFixed(0)} i/s (seconde la plus lente ${bas.toFixed(0)}), netteté ${Math.round(d*100)} %`); tm = t; nm = 0; bas = 99; }
+        if (t-debut > D) { marche = null; fini(); } }; }); }
+  else { if (MODE === 'details') { const paliers = [1, 1.5, 2, 3].filter(p => p <= max+.01);
   for (const p of paliers) { cadre(p); const m = await ips(`mur de brume, ${p*100} %`); S.push([p, m.f]); ligne(`Mur de brume, ${p*100} %`, m); }
-  const p2 = Math.min(2, max); cadre(p2);
+  cadre(p2); }
+  ligne(`Mur de brume, ${p2*100} %`, await ips('mur de brume'));
   for (const [x, y] of [[-.7, -.7], [.8, -.5], [1, .1], [0, -1]]) { coup(x, y); for (let i = 0; i < 48; i++) pas(1/60); } ligne(`Quatre coupes ouvertes, ${p2*100} %`, await ips('quatre coupes'));
+  if (MODE === 'details') {
   // coût de chaque élément, là où la carte graphique est à la peine
   const [pc, fc] = S.find(q => q[1] < 54) || S[S.length-1]; cadre(pc); const ref = (await ips('référence')).f; L.push(`Gain si allégé, quatre coupes ouvertes, à ${pc*100} % (base ${ref.toFixed(0)}) :`);
   const G = [], essai = async (nom, on, off) => { on(); const m = await ips('sans '+nom); off(); G.push([nom, m.f]); };
@@ -26,10 +38,11 @@ export async function mesure({ J, brume, sabre, scene, pas, image, coup, actif, 
   await essai('ombre du sabre', () => R.shadowMap.autoUpdate = false, () => R.shadowMap.autoUpdate = true);
   // le téléphone chauffe pendant les essais : la référence est reprise à la fin, chaque gain est compté depuis la valeur attendue à cet instant
   const ref2 = (await ips('référence, à la fin')).f; G.forEach(([nom, f], i) => { const r = ref+(ref2-ref)*(i+1)/(G.length+1), g = Math.round(f-r); L.push(`  ${nom} : ${g >= 0 ? '+' : ''}${g}`); }); L.push(`  (base à la fin : ${ref2.toFixed(0)})`);
+  }
   // toute l'allée en marchant, murs compris
   brume.avance(99); cadre(p2); { let t0 = 0; const T = T0*2.2; J.x = 0; J.cap = 0; marche = t => { t0 ||= t; J.z = 2.4-49*Math.min(1, (t-t0)/T); pas(.001); }; durees = []; etat.textContent = 'Mesure : traversée'; await attends(T); const d = durees.slice().sort((a, b) => a-b), s = d.reduce((a, b) => a+b, 0); ligne(`Traversée de l'allée, ${p2*100} %`, { f: 1000*d.length/s, bas: 1000/d[Math.min(d.length-1, Math.floor(d.length*.98))] }); marche = null; J.z = -6.7; pas(.016); }
-  // même réglage qu'au début : un écart trahit la chauffe du téléphone
-  const fin = await ips('même réglage qu’au début'); ligne(`Mur de brume, ${p2*100} %, à la fin`, fin);
+  ligne(`Mur de brume, ${p2*100} %, à la fin`, await ips('même réglage qu’au début')); }
+  if (await libre('à la fin') < 45) L.push('Le téléphone s’est bridé à 30 : chauffe ou économie d’énergie.');
   const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); L.push(`Écran ${innerWidth}×${innerHeight}, densité ${devicePixelRatio}`, `GPU : ${x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'inconnu'}`);
   const txt = L.join('\n'), b = document.createElement('div'); b.style.cssText = 'position:fixed;inset:0;display:flex;gap:16px;align-items:safe center;justify-content:safe center;flex-wrap:wrap;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left));background:#000b;font:13px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow:auto'; b.textContent = txt;
   const c = document.createElement('button'); c.textContent = 'Copier'; c.style.cssText = 'font:600 16px system-ui;min-height:48px;padding:0 26px;border:0;border-radius:10px;background:#fff;color:#111'; c.onclick = async () => { try { await navigator.clipboard.writeText(txt); c.textContent = 'Copié'; } catch { c.textContent = 'Fais une capture'; } }; // le jeu bloque les gestes de Safari : on les laisse passer sur ce panneau

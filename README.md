@@ -15,7 +15,8 @@ Jouer : https://adamfast-tech.github.io/kage-no-kokoromi/
 - `js/sabre.js` : bras, katana et gestes
 - `js/lumiere.js` : trois lumières et matières de l'arme, reflets de l'acier
 - `js/matieres.js` : matières du décor, couleurs du lieu, fond
-- `js/mesure.js` : mesure de fluidité, page ouverte avec `?mesure`
+- `js/mesure.js` : mesure de fluidité, page ouverte avec `?mesure`, `?mesure=long` ou `?mesure=details`
+- `js/nettete.js` : netteté automatique
 - `js/decor.js`, `js/terrain.js` : allée, torii, guerrier, relief
 - `modeles/decor/` : textures du décor, fabriquées par `outils/textures.py` (photos Poly Haven) et `outils/feuillage.py` (dessin)
 - `modeles/` : arme et textures, fabriquées par `outils/manches.py` puis `outils/arme.py` (Blender en Python ; `bpy`, `numpy`, `Pillow`). `outils/source/` : main de départ et calcul de la prise (`scipy`)

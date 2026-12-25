@@ -5,6 +5,7 @@ import { Brume, rayons, largeur } from './brume.js';
 import { Sabre } from './sabre.js';
 import { Eclairage, matieres, reflets, repere } from './lumiere.js';
 import { JOUR, ciel, matieresDecor } from './matieres.js';
+import { Nettete } from './nettete.js';
 import { sol, MURS, FIN, DEBUT } from './terrain.js';
 const $ = i => document.getElementById(i), TEST = window.__TEST, SOLEIL = new THREE.Vector3(-.52, .50, -.80).normalize();
 const R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!TEST }); document.body.prepend(R.domElement);
@@ -79,11 +80,9 @@ try { ({ cache, troncs } = decor(scene, await matieresDecor('modeles/decor', SOL
   if (TEST) Object.assign(window, { __J: J, __E: E, __pas: pas, __image: image, __coup: coup, __brume: brume, __sabre: sabre, __R: R, __zoom: (f, p) => { cam.fov = f; cam.rotation.x = p; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }, __lum: lum, __scene: scene, __pret: 1 });
   else if (/[?&]mesure/.test(location.search)) (await import('./mesure.js')).mesure({ J, brume, sabre, scene, pas, image, coup, actif, R, cadre: (d, fb = 2, ms = 4) => { DPR = d; FB = fb; if (rtS.samples !== ms) { rtS.samples = ms; rtS.dispose(); } taille(); } });
   else { addEventListener('resize', taille); setTimeout(() => $('tourne').style.opacity = 0, 5000);
-    // netteté automatique : baisse si l'image rame, remonte quand ça va mieux (attente doublée après chaque échec)
-    let av = performance.now(), n = 0, t0 = av, bon = 0, repos = 15, libre = 0; const debut = av;
+    let av = performance.now(), n = 0, t0 = av; const debut = av, auto = new Nettete(DMAX);
     const boucle = t => { const dt = Math.min(.05, (t-av)/1000); av = t; pas(dt); image(); n++;
       if (t-t0 > 1000) { const f = n*1000/(t-t0); $('ips').textContent = `${Math.round(f)} i/s · ${Math.round(DPR*100)} %`; n = 0; t0 = t;
-        if (t-debut > 3000 && !document.hidden) { bon = f > 56 ? bon+1 : 0;
-          if (f < 54 && DPR > .8) { DPR = Math.max(.8, DPR*.85); taille(); libre = t+repos*1000; repos = Math.min(120, repos*2); } else if (bon >= 4 && t > libre && DPR < DMAX) { DPR = Math.min(DMAX, DPR/.85); taille(); bon = 0; } } }
+        if (t-debut > 3000 && !document.hidden) { const d = auto.seconde(f, t/1000); if (d !== DPR) { DPR = d; taille(); } } }
       requestAnimationFrame(boucle); }; requestAnimationFrame(boucle); }
 } catch (e) { const m = $('msg'); if (m) m.textContent = 'La 3D n’a pas pu démarrer : '+e.message; window.__err = e.stack || String(e); console.error(e); }
