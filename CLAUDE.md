@@ -30,6 +30,7 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - Robot (`node outils/robot.mjs`), 15 duels par profil : débutant 13 victoires, moyen et bon 15 ; marteler l'écran ou ne rien faire perd toujours. Un joueur simulé ne dit pas si c'est amusant.
 - Pas encore mesuré sur iPhone : ligne « Duel » de `?mesure`.
 - Fait le 26/12/2026 : le son. Bruits calculés au chargement (`js/sons.js`, 0,45 s dans le cloud), mixage dans `js/son.js`, volumes dans `donnees/sons.json`, page d'écoute `?sons`. Le son part une image après le contact. Mesuré sur une partie simulée : -21 LUFS, crête -1 dB, devant un mur fermé les aigus perdent 45 dB et reviennent après la coupe, silence complet de 0,16 s sur le coup final.
+- Trois sons de parade, un par attaque (`parade` dans `donnees/sons.json`) : lourde pour `tailleD`, claire pour `tailleG`, sèche pour `revers`. Une attaque absente de la liste prend la lourde : en ajouter une ligne pour chaque nouvelle attaque.
 - Son sur iPhone : il ne démarre qu'au premier geste, se tait en mode silencieux, et l'écho doit être à la cadence de l'appareil (48 000), sinon Safari refuse tout. Claude n'entend rien : l'avis d'Adam décide.
 - La chauffe est la vraie limite : après 40 s d'essais à 300 %, le même iPhone est tombé de 34 à 13 i/s, puis à 30 à 200 %. Safari plafonne à 30 i/s en forte chauffe ou en économie d'énergie. `js/nettete.js` reconnaît ce plafond et ne baisse plus la netteté pour rien. Juger une mesure avec les lignes « Écran libre » : 60 au début et 30 à la fin = chauffe.
 - Tout nouvel objet du décor passe par `bande` (`js/decor.js`) : une version proche, une version lointaine, seule la partie utile est dessinée.
@@ -72,7 +73,7 @@ Pour chaque réglage, viser un chiffre et laisser la méthode libre. Tester une 
 
 Un seul changement à la fois. S'il sent un défaut sans pouvoir le nommer : trois versions côte à côte, un seul nombre changé. Après deux corrections ratées : lister trois causes possibles et tester chacune.
 
-Les ranger en trois listes : à pousser, à supprimer, à ne pas toucher. **À ne pas toucher** (joué sur iPhone le 26/12/2026) : la parade, son délai, et le déroulé du duel. Montrer l'ancienne et la nouvelle version côte à côte. Si l'ancienne gagne quelque part, reprendre cette partie.
+Les ranger en trois listes : à pousser, à supprimer, à ne pas toucher. **À ne pas toucher** (joué sur iPhone le 26/12/2026) : la parade, son délai, le déroulé du duel, et les sons (validés le même jour). Montrer l'ancienne et la nouvelle version côte à côte. Si l'ancienne gagne quelque part, reprendre cette partie.
 
 ## Mise en ligne
 

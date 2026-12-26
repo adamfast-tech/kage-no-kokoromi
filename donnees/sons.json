@@ -1,6 +1,6 @@
 {
   "volume": 0.9,
-  "parade": "lourde",
+  "parade": { "tailleD": "lourde", "tailleG": "claire", "revers": "seche" },
   "volumes": {
     "coupe": 0.4,
     "brume": 0.45,
