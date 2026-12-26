@@ -76,5 +76,6 @@ Les ranger en trois listes : à pousser, à supprimer, à ne pas toucher. **À n
 
 ## Mise en ligne
 
-`git push origin main && git push origin main:gh-pages`, en ayant d'abord incrémenté `C` dans `sw.js`.
+`git push origin main && git push origin main:gh-pages`. Ne plus toucher à `sw.js` : le remplacer pendant un chargement coupait les téléchargements et la page restait bloquée (iPhone d'Adam, 26/12/2026, reproduit dans WebKit). Le réseau passe d'abord, une nouvelle version est donc vue sans changer ce fichier.
+Tester le chargement dans WebKit (`playwright-core install webkit`), pas seulement Chrome, y compris le passage de l'ancienne version à la nouvelle. Le trait de chargement compte 47 fichiers (`index.html`) : mettre ce nombre à jour si on en ajoute.
 Page : https://adamfast-tech.github.io/kage-no-kokoromi/
