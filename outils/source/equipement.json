@@ -1,0 +1,11 @@
+{
+  "sabres": {
+    "aube":  { "longueur": 71, "courbure": 1.7, "largeur": [3.15, 2.2], "fourreau": { "laque": [0.012, 0.017, 0.034], "usure": [0.070, 0.066, 0.070], "mat": 0.24, "cordon": [0.040, 0.056, 0.095] } },
+    "nuit":  { "longueur": 71, "courbure": 1.25, "largeur": [3.55, 2.75], "epaisseur": [0.43, 0.31], "pointe": 5.4, "gorge": 0.55, "trempe": "droite", "corps": 0.235, "fil": 0.56, "dos": 0.20, "grain": 0.10, "poli": 0.25, "ecume": 0.020, "ombre": 0.25,
+               "fourreau": { "laque": [0.011, 0.010, 0.010], "usure": [0.060, 0.036, 0.022], "mat": 0.62, "cordon": [0.060, 0.030, 0.018] } },
+    "givre": { "longueur": 71, "courbure": 2.25, "largeur": [2.85, 1.95], "epaisseur": [0.33, 0.22], "pointe": 3.7, "gorge": 0.0, "trempe": "vagues", "corps": 0.56, "fil": 0.76, "dos": 0.52, "grain": 0.07, "poli": 0.15, "ecume": 0.040, "ombre": 0.45,
+               "fourreau": { "laque": [0.40, 0.375, 0.325], "usure": [0.20, 0.17, 0.13], "mat": 0.36, "cordon": [0.33, 0.35, 0.36] } }
+  },
+  "brassard": { "marge": 0.30, "lattes": 12, "latte": [2.6, 17.2], "demi": [0.70, 0.98], "epaisseur": 0.15, "laque": [0.0125, 0.0095, 0.0085], "eclat": [0.075, 0.040, 0.020], "lacet": [0.050, 0.070, 0.115], "toile": [0.030, 0.036, 0.052] },
+  "ratelier": { "hauteurs": [106, 129, 152], "tablette": 80, "appuis": [6, 56], "poteau": 182 }
+}

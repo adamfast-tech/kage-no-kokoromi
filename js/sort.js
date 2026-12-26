@@ -9,7 +9,7 @@ export class Sort {
   get visible() { return this.t >= 0 || this.fumee.mesh.visible || this.sillage.mesh.visible; }
   get pret() { return this.charge >= this.o.charge && this.t < 0 && this.duel.mort < 0; }
   // ce que le duel annonce
-  evenement(x) { if (x === 'pare' && this.charge < this.o.charge) { this.charge++; if (this.charge >= this.o.charge) { this.son?.joue('charge', { proche: true, delai: .25 }); this.plein?.(); } } else if (x === 'perdu' && !this.essai) this.charge = 0; }
+  evenement(x) { if (x === 'pare' && this.charge < this.o.charge) { this.charge++; if (this.charge >= this.o.charge) { this.son?.joue('charge', { proche: true, delai: .25 }); this.plein?.(); } } else if (x === 'perdu' && !this.essai) this.charge = 0; else if (x === 'debut' && this.depart) this.charge = this.o.charge; }      // depart : lame déjà chargée au début du duel (sabre Givre)
   appuie() { if (this.pret) this.tenu = 0; }
   annule() { this.tenu = -1; }
   relache() { const oui = this.tenu >= this.o.maintien && this.pret && this.sabre.libre; this.tenu = -1; if (oui) this.lance(); return oui; }

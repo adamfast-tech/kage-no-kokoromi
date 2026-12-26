@@ -27,7 +27,17 @@ const DESSINS = {
   // le sabre, et la longueur qu'il gagne
   portee(c, r) { const x = L/2-8; trait(c, r, [[x+8, 560], [x+10, 612], [x+15, 676]], 25, { p: t => .92, sec: .25 }); c.strokeStyle = 'rgba(214,202,176,.85)'; c.lineWidth = 4; for (let i = 0; i < 5; i++) { const y = 580+i*19; c.beginPath(); c.moveTo(x-1, y); c.lineTo(x+22, y+11); c.stroke(); }
     trait(c, r, [[x-34, 549], [x+6, 543], [x+50, 548]], 15, { p: t => .75+.25*Math.sin(Math.PI*t), sec: .2 }); trait(c, r, [[x+6, 532], [x-3, 468], [x-5, 394], [x+3, 322], [x+14, 278]], 25, { p: t => t < .78 ? .94 : Math.max(.04, .94-(t-.78)*4.1), sec: .45 });
-    for (const [a, b, l] of [[262, 214, 21], [196, 160, 17], [144, 118, 13]]) trait(c, r, [[x+17+(262-a)*.20, a], [x+17+(262-b)*.23, b]], l, { teinte: ROUGE, sec: .7 }); }
+    for (const [a, b, l] of [[262, 214, 21], [196, 160, 17], [144, 118, 13]]) trait(c, r, [[x+17+(262-a)*.20, a], [x+17+(262-b)*.23, b]], l, { teinte: ROUGE, sec: .7 }); },
+  // Aube : une coupe, une vie rendue
+  aube(c, r) { trait(c, r, [[74, 250], [170, 372], [312, 566]], 40, { sec: .62 }); flamme(c, r, 268, 268, 178, ROUGE); },
+  // Nuit : la lune, et deux coupes pour une
+  nuit(c, r) { const x = L/2+4, y = 388; trait(c, r, [[x+60, y-146], [x-38, y-146], [x-112, y-60], [x-117, y+42], [x-48, y+130], [x+56, y+142]], 66, { p: t => .05+Math.pow(Math.sin(Math.PI*(.02+t*.96)), 1.25)*.95, sec: .45 }); for (const d of [0, 76]) trait(c, r, [[156+d, 262+d*.12], [214+d, 384+d*.12], [284+d*.72, 556+d*.12]], 27, { teinte: ROUGE, sec: .55 }); },
+  // Givre : la lame est chargée d'avance, l'oiseau s'envole aussitôt
+  givre(c, r) { const k = L/2; for (const s of [-1, 1]) { const X = x => k+s*x; for (const [a, b, m, n] of [[150, 336, 163, 440], [122, 314, 130, 446], [92, 306, 95, 438], [62, 318, 61, 420], [36, 340, 34, 402]]) trait(c, r, [[X(a), b], [X(a*.6+m*.4+3), b*.6+n*.4], [X(m), n]], 27, { p: t => .95-.62*t, sec: .6 }); trait(c, r, [[X(6), 372], [X(48), 318], [X(98), 296], [X(146), 312], [X(168), 352]], 36, { p: t => .95-.45*t, sec: .3 }); }
+    trait(c, r, [[k, 322], [k-2, 384], [k, 448], [k+2, 488]], 54, { p: t => .55+.45*Math.sin(Math.PI*Math.min(1, .1+t*.8)), sec: .15 }); for (const d of [-30, -10, 11, 31]) trait(c, r, [[k+d*.25, 470], [k+d*.7, 510], [k+d, 548]], 20, { p: t => .7+.3*t, sec: .55 }); trait(c, r, [[k+6, 316], [k-10, 296], [k-42, 304]], 30, { p: t => 1-.9*t, sec: .1 });
+    const x = 86, y = 596; for (const [a, l] of [[-1.35, 52], [-.35, 40], [.55, 46], [1.6, 38], [2.6, 44], [3.7, 36]]) trait(c, r, [[x+Math.cos(a)*10, y+Math.sin(a)*10], [x+Math.cos(a)*l, y+Math.sin(a)*l]], 13, { teinte: ROUGE, sec: .5 }); },
+  // Écaille : trois rangs de plaques, la lame s'arrête dessus
+  ecaille(c, r) { for (let j = 0; j < 3; j++) for (let i = 0; i < 4-(j%2); i++) { const x = 84+i*72+(j%2)*36, y = 392+j*66; trait(c, r, [[x-31, y-24], [x-26, y+16], [x, y+34], [x+26, y+16], [x+31, y-24]], 17, { p: t => .85, sec: .45 }); } trait(c, r, [[330, 176], [258, 268], [196, 346]], 30, { teinte: ROUGE, p: t => t < .8 ? .94 : .94-(t-.8)*3.6, sec: .4 }); for (const a of [-2.9, -2.35, -.35, .1]) trait(c, r, [[190+Math.cos(a)*22, 350+Math.sin(a)*22], [190+Math.cos(a)*66, 350+Math.sin(a)*50]], 10, { teinte: ROUGE, sec: .6 }); }
 };
 function papier(c, r) { c.clearRect(0, 0, L, H); c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgb(232,221,196)'; c.fillRect(0, 0, L, H);
   for (let i = 0; i < 26; i++) { const x = r()*L, y = r()*H, d = 60+150*r(), g = c.createRadialGradient(x, y, 0, x, y, d), s = r() < .5; g.addColorStop(0, s ? 'rgba(150,126,88,.10)' : 'rgba(250,244,226,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, L, H); }

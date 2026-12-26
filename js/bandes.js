@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { JOUR } from './matieres.js';
 import { sol } from './terrain.js';
 import { dessine, L, H } from './encre.js';
-const LARGE = .37, HAUT = LARGE*H/L, CORDE = 3.6, BAS = 1.06, TROU = 56/H*HAUT, borne = (x, a, b) => Math.min(b, Math.max(a, x)), lisse = x => { x = borne(x, 0, 1); return x*x*(3-2*x); }, V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const LARGE = .37, HAUT = LARGE*H/L, CORDE = 3.6, BAS = 1.06, TROU = 56/H*HAUT, borne = (x, a, b) => Math.min(b, Math.max(a, x)), lisse = x => { x = borne(x, 0, 1); return x*x*(3-2*x); }, V = (x, y, z) => new THREE.Vector3(x, y, z);
 // rien d'aligné au cordeau : recul, hauteur, biais et taille propres à chaque bande
 const POSE = [{ recul: .12, haut: .035, biais: .20, taille: 1.02 }, { recul: .26, haut: -.020, biais: -.13, taille: 1.05 }, { recul: 0, haut: -.045, biais: -.10, taille: .97 }];
 const SOMMET = `uniform float tps,ph,mou,pli;varying vec2 vP,vU;varying vec3 vN;
@@ -16,7 +16,7 @@ const BRUIT = 'float hb(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33
 const DEVANT = 'uniform sampler2D tD;void devant(){vec2 t=vec2(textureSize(tD,0));if(gl_FragCoord.z>texture2D(tD,gl_FragCoord.xy/t).r+.00002)discard;}', BRUME = 'vec3(.40,.44,.47)';
 const c3 = c => `vec3(${[c.r, c.g, c.b].map(x => x.toFixed(4)).join()})`;
 // le soleil est derrière : c'est la lumière qui traverse la feuille qui l'éclaire. fondu : version transparente, le temps que la brume la donne ou la reprenne
-function papier(u, fondu) { return new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, alphaToCoverage: !fondu, transparent: fondu, depthTest: !fondu, depthWrite: !fondu, vertexShader: SOMMET, fragmentShader: `uniform sampler2D map;uniform float e,jour,clair,ph;uniform vec4 coupe;uniform vec3 S;varying vec2 vP,vU;varying vec3 vN;${BRUIT}${fondu ? DEVANT : ''}
+export function papier(u, fondu) { return new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, alphaToCoverage: !fondu, transparent: fondu, depthTest: !fondu, depthWrite: !fondu, vertexShader: SOMMET, fragmentShader: `uniform sampler2D map;uniform float e,jour,clair,ph;uniform vec4 coupe;uniform vec3 S;varying vec2 vP,vU;varying vec3 vN;${BRUIT}${fondu ? DEVANT : ''}
   void main(){${fondu ? 'devant();' : ''}if(coupe.w!=0.&&(dot(vP,coupe.xy)-coupe.z)*coupe.w<0.)discard;vec4 t=texture2D(map,vU);float a=clamp((t.a-.5)/max(fwidth(t.a),.001)+.5,0.,1.);if(a<.01)discard;vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.);float d=dot(n,S);
     vec3 l=mix(${c3(JOUR.terre)},${c3(JOUR.ciel)},n.y*.5+.5)*${(JOUR.ambiance/Math.PI).toFixed(3)}+${c3(JOUR.soleil)}*${JOUR.force.toFixed(1)}*(.318*max(d,0.)*jour+(.09+.25*max(-d,0.))*(.35+.65*jour)*(.84+.32*nb(vP*19.)));vec3 c=t.rgb*clair*l;
     ${fondu ? `float q=.62*nb(vP*6.+vec2(3.1,ph*5.))+.38*nb(vP*15.+7.),b=min(vP.x+${(LARGE/2).toFixed(3)},${(LARGE/2).toFixed(3)}-vP.x)/.10;a*=1.-smoothstep(max(0.,q*.55-.12),q*.55+.45,e);a*=mix(1.,smoothstep(0.,1.,b),smoothstep(0.,.35,e));c=mix(c,${BRUME},.88*smoothstep(0.,.42,e));` : ''}gl_FragColor=vec4(c,a);}` }); }

@@ -74,3 +74,14 @@
 6. Il plonge ailes serrées, freine ailes ouvertes, serres en avant au dernier moment.
 7. Il sort de la lame bec d'abord et se défait par la queue.
 8. Fumée noire près de lui, pâle comme la brume en s'éloignant.
+
+## Équipement
+
+1. Un sabre se range tranchant en haut, posé sur deux appuis ; la poignée à gauche dit la paix.
+2. Le fourreau suit la courbe de la lame : gueule et bout en corne, bouton au tiers, cordon noué dessous.
+3. Le sabre pris, son fourreau vide garde sa place : on voit lequel est le sien.
+4. Chaque lame a sa trempe : droite et serrée, ou en vagues ; une gorge creusée l'allège.
+5. Garde, soie et ferrures vont ensemble : un sabre ne change jamais une seule pièce.
+6. Brassard « tsutsu-gote » : des lattes de fer laqué tout autour de l'avant-bras, liées par des lacets, mailles et toile dessous.
+7. La plaque du dos de la main est une tôle à part, tenue par un passant au doigt : le poignet reste libre.
+8. Dehors, un petit toit protège l'ensemble ; le bois nu devient gris, la mousse prend dessus.

@@ -34,7 +34,7 @@ export class Son {
   ouvre() { this.joue('brume', { v: .55+.45*this.ferme }); }
   // ce que le duel annonce au moment où il le décide
   duel(x, D) { if (!this.actif) return; const e = D.e, d = D.d, c = D.c?.x || 0; if (x === 'pare') { this.joue('parade', { de: D.avant, cote: -c*.15, proche: true }); this.joue('armure', { d, delai: .10, v: .9 }); } else if (x === 'bloque') this.joue('bloc', { cote: c*.12, proche: true });
-    else if (x === 'touche') { this.joue('touche', { cote: c*.12, proche: true }); if (D.vieE > 0) this.joue('armure', { d, delai: .09 }); else this.tait(.10, this.r.silence.coup_final); } else if (x === 'blesse') this.joue('recu', { cote: -Math.sign(D.cote || 0)*.2, proche: true }); }
+    else if (x === 'touche') { this.joue('touche', { cote: c*.12, proche: true }); if (D.vieE > 0) this.joue('armure', { d, delai: .09 }); else this.tait(.10, this.r.silence.coup_final); } else if (x === 'absorbe') { this.joue('bloc', { cote: -Math.sign(D.cote || 0)*.2, proche: true }); this.joue('attache', { v: .8, delai: .06, proche: true }); } else if (x === 'blesse') this.joue('recu', { cote: -Math.sign(D.cote || 0)*.2, proche: true }); }
   // appelé à chaque pas du jeu
   suis(dt, { J, e, D, coupes }) { if (!this.actif) return; const R = this.r, c = Math.cos(J.cap), s = Math.sin(J.cap), cote = p => { const x = p.x-J.x, z = p.z-J.z; return borne((x*c-z*s)/Math.max(1.2, Math.hypot(x, z)), -1, 1)*.8; };
     // joueur : un pas à chaque creux du balancement de la vue

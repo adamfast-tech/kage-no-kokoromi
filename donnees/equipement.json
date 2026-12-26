@@ -1,0 +1,13 @@
+{
+  "sabres": [
+    { "id": "aube", "nom": "Aube", "victoires": 0, "degats": 1, "soin": 1, "charge": 2 },
+    { "id": "nuit", "nom": "Nuit", "victoires": 2, "degats": 2, "soin": 0, "charge": 3,
+      "soie": [0.0155, 0.0145, 0.0150], "galuchat": [0.085, 0.080, 0.085], "fer": [0.050, 0.050, 0.058], "fer_mat": 0.56, "laiton": [0.33, 0.155, 0.085] },
+    { "id": "givre", "nom": "Givre", "victoires": 6, "degats": 1, "soin": 0, "charge": 1, "pret": true,
+      "soie": [0.42, 0.43, 0.42], "galuchat": [1.0, 1.02, 1.08], "fer": [0.33, 0.35, 0.37], "fer_mat": 0.40, "laiton": [0.60, 0.61, 0.62] }
+  ],
+  "armures": [
+    { "id": "ecaille", "nom": "Écaille", "victoires": 4, "absorbe": 1 }
+  ],
+  "ratelier": { "x": 2.25, "z": -54.9, "cap": -0.62, "portee": 2.8 }
+}

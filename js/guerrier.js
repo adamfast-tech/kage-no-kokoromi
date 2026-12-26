@@ -25,7 +25,7 @@ export class Guerrier {
   avance(dt, joueur) { const p = this.g.position, dx = joueur.x-p.x, dz = joueur.z-p.z, d = Math.hypot(dx, dz), m = this.a.marche, dm = m.getClip().duration; let v = 0;
     if (this.geste) { const t0 = this.t, a = this.a[this.geste]; this.t = Math.min(a.getClip().duration, t0+dt*(this.info.sens ? this.vitesse : 1)); a.time = this.t; v = this.racine(this.t)-this.racine(t0); if (v > 0) v = Math.min(v, Math.max(0, d-this.mini)); if (this.t >= a.getClip().duration-1e-4 && this.geste !== 'tombe') this.joue('garde', .12); }
     else { const tour = m.time/dm;      // la marche commence et finit talon droit au sol : cette pose est presque la garde, les pieds ne glissent pas pendant le fondu
-      if (this.but === 'garde') { if (!this.calme && joueur.z < this.o.eveil && d > (this.vu ? this.o.reprise : this.o.arret+1.2) && this.k < .02 && !this.fondu) { this.but = 'marche'; m.time = 0; this.vu = true; } }
+      if (this.but === 'garde') { if (!this.calme && !this.patiente && joueur.z < this.o.eveil && d > (this.vu ? this.o.reprise : this.o.arret+1.2) && this.k < .02 && !this.fondu) { this.but = 'marche'; m.time = 0; this.vu = true; } }
       else if (d < this.o.arret+.96 && this.k > .98 && (tour > .985 || tour < .03) && this.pas) this.but = 'garde';
       this.pas = tour > .3 || (this.pas && this.but === 'marche'); if (this.but === 'garde') this.pas = false;
       this.k = borne(this.k+(this.but === 'marche' ? 1 : -1)*dt/FONDU, 0, 1); const k = lisse(this.k), s = this.but === 'marche' ? k : 0; m.time = (m.time+dt*s)%dm; v = V*s*k*dt; const g = this.a.garde; g.time = (g.time+dt)%g.getClip().duration; }
