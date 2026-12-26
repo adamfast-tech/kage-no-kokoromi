@@ -1,4 +1,4 @@
-# Fabrique modeles/guerrier.glb : deux versions (proche, lointaine), trois matières, un squelette, la garde et la marche.
+# Fabrique modeles/guerrier.glb : deux versions (proche, lointaine), trois matières, un squelette, la garde, la marche (gestes.py) et le combat (combat.py).
 # python guerrier.py <dossier modeles>   (Blender en Python : bpy, numpy, scipy)
 import bpy, sys, os, json, struct, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import armure as A
@@ -36,7 +36,7 @@ def version(fin):
     for g in (0, 1, 2): n = 0; I = []; X = [[] for _ in range(5)]; [(I.append(q[5]+sum(len(a) for a in X[0])), [X[k].append(q[k]) for k in range(5)]) for q in G[g]]; R.append([np.concatenate(x) for x in X]+[np.concatenate(I)])
     return R
 if __name__ == '__main__':
-    versions = [version(1), version(0)]; import gestes as G; G.prepare(PIECES[1]); garde = G.resoudre(G.garde(0)); B, vues, acc, pos = [], [], [], 0
+    versions = [version(1), version(0)]; import gestes as G, combat; G.prepare(PIECES[1]); combat.coudes(); garde = G.resoudre(G.garde(0)); B, vues, acc, pos = [], [], [], 0
     def ecrire(q, t, typ, cible=34962, norm=False, mn=None):
         global pos; q = np.asarray(q); d = q.tobytes(); d += b'\0'*(-len(d)%4); v = dict(buffer=0, byteOffset=pos, byteLength=len(d))
         if cible: v['target'] = cible
@@ -59,7 +59,7 @@ if __name__ == '__main__':
     ib = ecrire(ibm.reshape(n, 16), 5126, 'MAT4', None); nodes = []
     for i, o in enumerate(A.OS): p = A.PAR[o]; nodes.append(dict(name=o.replace('.', '_'), translation=(A.ART[o]-(A.ART[p] if p else 0)).tolist())); e = [j for j, q in enumerate(A.OS) if A.PAR[q] == o]; nodes[-1] |= {'children': e} if e else {}
     nodes += [dict(name=q['name'], mesh=k, skin=0) for k, q in enumerate(meshes)]; anims = []
-    for nom, (f, dur) in G.CLIPS.items():
+    for nom, (f, dur, *infos) in (G.CLIPS | combat.CLIPS).items():
         k = round(dur*30); S = [G.resoudre(f(i/k)) for i in range(k+1)]; ts = ecrire((np.arange(k+1)/30).astype('<f4'), 5126, 'SCALAR', None, mn=([0.], [k/30])); ch, sa = [], []
         from scipy.spatial.transform import Rotation as Ro
         for i, o in enumerate(A.OS):
@@ -68,6 +68,6 @@ if __name__ == '__main__':
                 if q[j]@q[j-1] < 0: q[j] *= -1
             if np.abs(q-q[0]).max() < 2e-5: q = q[:1]; t0 = ecrire(np.array([0], '<f4'), 5126, 'SCALAR', None, mn=([0.], [0.])) if 'z' not in globals() else z; globals()['z'] = t0
             sa.append(dict(input=ts if len(q) > 1 else z, output=ecrire(np.round(q*32767).astype('<i2'), 5122, 'VEC4', None, norm=True), interpolation='LINEAR')); ch.append(dict(sampler=len(sa)-1, target=dict(node=i, path='rotation')))
-        sa.append(dict(input=ts, output=ecrire(np.array([s.p['bassin'] for s in S], '<f4'), 5126, 'VEC3', None), interpolation='LINEAR')); ch.append(dict(sampler=len(sa)-1, target=dict(node=0, path='translation'))); anims.append(dict(name=nom, samplers=sa, channels=ch)); del globals()['z']
+        sa.append(dict(input=ts, output=ecrire(np.array([s.p['bassin'] for s in S], '<f4'), 5126, 'VEC3', None), interpolation='LINEAR')); ch.append(dict(sampler=len(sa)-1, target=dict(node=0, path='translation'))); anims.append(dict(name=nom, samplers=sa, channels=ch, extras=infos[0] if infos else {})); del globals()['z']
     J = dict(asset=dict(version='2.0', generator='outils/guerrier.py ; corps : MakeHuman CC0'), extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'], scene=0, scenes=[dict(nodes=[0, n, n+1])], nodes=nodes, meshes=meshes, skins=[dict(joints=list(range(n)), inverseBindMatrices=ib, skeleton=0)], animations=anims, materials=[dict(name=q, doubleSided=True) for q in ('laque', 'mailles', 'uni')], accessors=acc, bufferViews=vues, buffers=[dict(byteLength=pos)])
     j = json.dumps(J, separators=(',', ':')).encode(); j += b' '*(-len(j)%4); d = b''.join(B); open(SORTIE+'/guerrier.glb', 'wb').write(struct.pack('<4sIIII', b'glTF', 2, 28+len(j)+len(d), len(j), 0x4E4F534A)+j+struct.pack('<II', len(d), 0x004E4942)+d); print('os', n, 'GLB', (28+len(j)+len(d))//1024, 'ko')

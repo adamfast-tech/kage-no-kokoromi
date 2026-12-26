@@ -1,0 +1,17 @@
+{
+  "guerrier": {
+    "vie": 3,
+    "depart": -61, "eveil": -40.5, "arret": 3.7, "reprise": 5.4, "loin": 7.5,
+    "attaques": ["tailleD", "tailleG", "revers"],
+    "distance": { "attaque": [2.1, 2.65], "touche": 2.05, "bloque": 2.55, "mini": 1.45 },
+    "attente": [0.8, 1.9],
+    "souffle": 1.5,
+    "riposte": { "apres": 2, "attente": 0.15 },
+    "phases": [
+      { "vitesse": 1.0, "enchaine": 0 },
+      { "vitesse": 1.08, "enchaine": 0.3 },
+      { "vitesse": 1.16, "enchaine": 0.55 }
+    ],
+    "retour": 9
+  }
+}

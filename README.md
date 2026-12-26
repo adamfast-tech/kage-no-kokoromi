@@ -4,7 +4,8 @@ Jeu de samouraï à la première personne : un sabre qui fend la brume. Three.js
 
 Jouer : https://adamfast-tech.github.io/kage-no-kokoromi/
 
-- **Étape en cours** : le guerrier. Katana, mains, décor et guerrier faits : il sort de la brume, marche vers le joueur et se met en garde. Le combat vient ensuite.
+- **Étape en cours** : le combat. Le guerrier sort de la brume, attaque, bloque, se laisse ouvrir par une parade, tombe et disparaît. Le son vient ensuite.
+- **Parer** : couper à l'encontre de sa lame, au moment où elle arrive. Une parade l'ouvre : c'est là qu'il faut frapper.
 - **iPhone** : pouce gauche pour marcher et tourner, geste à droite pour couper.
 - **PC** : flèches ou ZQSD, glisser la souris pour couper, espace pour une coupe directe.
 
@@ -17,11 +18,15 @@ Jouer : https://adamfast-tech.github.io/kage-no-kokoromi/
 - `js/matieres.js` : matières du décor, couleurs du lieu, fond
 - `js/mesure.js` : mesure de fluidité, page ouverte avec `?mesure`, `?mesure=long` ou `?mesure=details`
 - `js/nettete.js` : netteté automatique
-- `js/guerrier.js` : le guerrier, sa marche, son arrêt en garde
+- `js/guerrier.js` : le guerrier et ses mouvements
+- `js/duel.js` : ses décisions, la parade, les coups qui portent, les vies
+- `js/effets.js` : étincelles, reflet de l'acier, entaille et bouffées de brume
+- `donnees/` : réglages du combat (`ennemis.json`, `joueur.json`)
 - `js/decor.js`, `js/terrain.js` : allée, torii, relief
 - `modeles/decor/` : textures du décor, fabriquées par `outils/textures.py` (photos Poly Haven) et `outils/feuillage.py` (dessin)
 - `modeles/` : arme et textures, fabriquées par `outils/manches.py` puis `outils/arme.py` (Blender en Python ; `bpy`, `numpy`, `Pillow`). `outils/source/` : main de départ et calcul de la prise (`scipy`)
-- `modeles/guerrier.glb` : fabriqué par `outils/guerrier.py` (cotes dans `outils/source/guerrier.json`, volumes dans `outils/armure.py`, poses dans `outils/gestes.py`, motifs dans `outils/guerrier_textures.py`)
+- `modeles/guerrier.glb` : fabriqué par `outils/guerrier.py` (cotes dans `outils/source/guerrier.json`, volumes dans `outils/armure.py`, garde et marche dans `outils/gestes.py`, combat dans `outils/combat.py`, motifs dans `outils/guerrier_textures.py`)
+- `outils/robot.mjs` : un joueur simulé qui enchaîne les duels et compte
 - `CREDITS.md` : sources et licences
 - `docs/` : références et captures par étape
 - `banc/` : test des effets sur un appareil

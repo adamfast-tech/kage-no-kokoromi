@@ -30,3 +30,14 @@
 6. Masque de fer : pli au milieu du front, joues ridées, fentes noires pour les yeux.
 7. Deux mains sur la poignée, coudes bas, lame vers l'adversaire ; fourreau à gauche, incliné vers l'arrière.
 8. Garde : un pied devant, talon arrière léger, genoux pliés, bassin de trois quarts. Le poids reste entre les pieds.
+
+## Duel au sabre
+
+1. Distance : hors de portée, on se jauge ; tout se joue quand l'un des deux entre d'un pas.
+2. L'attaque s'annonce par le corps avant la lame : le buste tourne, les coudes s'ouvrent, l'acier accroche la lumière.
+3. Le pied avant frappe le sol en même temps que la lame arrive.
+4. Deux lames qui se heurtent s'arrêtent net, puis chacune repart de son côté.
+5. Une attaque déviée ouvre : sabre bas et dehors, une main lâchée, tête détournée. Rien à voir avec une attaque armée.
+6. Un coup reçu se lit dans l'épaule et les appuis : le buste tourne, deux pas en arrière.
+7. Jamais de sang : la brume sort de l'entaille. Étincelles pour les lames, brume pour les corps.
+8. La vie du joueur, c'est la brume qui entre par les bords. Ses coups la repoussent.
