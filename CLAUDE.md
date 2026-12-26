@@ -70,7 +70,7 @@ Pour chaque réglage, viser un chiffre et laisser la méthode libre. Tester une 
 
 Un seul changement à la fois. S'il sent un défaut sans pouvoir le nommer : trois versions côte à côte, un seul nombre changé. Après deux corrections ratées : lister trois causes possibles et tester chacune.
 
-Les ranger en trois listes : à pousser, à supprimer, à ne pas toucher. Montrer l'ancienne et la nouvelle version côte à côte. Si l'ancienne gagne quelque part, reprendre cette partie.
+Les ranger en trois listes : à pousser, à supprimer, à ne pas toucher. **À ne pas toucher** (joué sur iPhone le 26/12/2026) : la parade, son délai, et le déroulé du duel. Montrer l'ancienne et la nouvelle version côte à côte. Si l'ancienne gagne quelque part, reprendre cette partie.
 
 ## Mise en ligne
 
