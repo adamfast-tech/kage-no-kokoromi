@@ -16,21 +16,24 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #aide.fini{opacity:0}
 #aide svg{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));width:120px;height:120px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.85;filter:drop-shadow(0 1px 3px #0009)}
 #aide .g{left:calc(30px + env(safe-area-inset-left))}#aide .d{right:calc(40px + env(safe-area-inset-right))}
+#appel{position:fixed;right:calc(56px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));width:104px;height:120px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;pointer-events:none;transition:opacity .6s;filter:drop-shadow(0 1px 3px #0009)}
+#appel.vu{opacity:.9}#appel .o{transform-origin:50px 78px;animation:serre 1.5s ease-in infinite}@keyframes serre{0%{transform:scale(1.9);opacity:0}30%{opacity:1}75%,100%{transform:scale(.75);opacity:1}}#appel .v{animation:envol 1.5s ease-out infinite}@keyframes envol{0%,70%{transform:translateY(16px);opacity:0}82%{opacity:1}100%{transform:none;opacity:1}}
 #manche{position:fixed;width:108px;height:108px;margin:-54px;border-radius:50%;border:2px solid #fff8;pointer-events:none;display:none}
 #manche i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff9}
 #tourne{display:none;position:fixed;left:50%;top:38%;width:90px;margin-left:-45px;fill:none;stroke:#fff;stroke-width:4;stroke-linejoin:round;pointer-events:none;filter:drop-shadow(0 1px 3px #0009);transition:opacity .8s}
 @media(orientation:portrait) and (pointer:coarse){#tourne{display:block}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <div id="msg"><i></i></div>
 <div id="ips"></div>
 <div id="manche"><i></i></div>
 <div id="aide"><svg class="g" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34"/><circle cx="50" cy="38" r="9" fill="#fff"/><path d="M50 4v-0M42 10l8-8 8 8M10 42l-8 8 8 8M90 42l8 8-8 8"/></svg><svg class="d" viewBox="0 0 100 100"><path d="M10 84C36 74 66 46 88 14M88 14l-20 5M88 14l-4 20"/></svg></div>
+<svg id="appel" viewBox="0 0 100 115"><circle cx="50" cy="78" r="9" fill="#fff"/><circle class="o" cx="50" cy="78" r="20"/><path class="v" d="M22 34C32 18 42 20 50 32C58 20 68 18 78 34"/></svg>
 <svg id="tourne" viewBox="0 0 100 100"><rect x="34" y="14" width="32" height="56" rx="6"/><path d="M20 78c14 14 46 14 60 0M80 78l1 12M80 78l-12 1"/></svg>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
 <script>
-// trait de chargement : fichiers reçus sur le total attendu (51)
-{ let n = 0; const m = document.getElementById("msg"), o = new PerformanceObserver(l => { if (!m.isConnected) return o.disconnect(); n += l.getEntries().length; m.style.setProperty("--p", Math.min(100, n/51*100)+"%"); }); o.observe({ type: "resource", buffered: true }); }
+// trait de chargement : fichiers reçus sur le total attendu (54)
+{ let n = 0; const m = document.getElementById("msg"), o = new PerformanceObserver(l => { if (!m.isConnected) return o.disconnect(); n += l.getEntries().length; m.style.setProperty("--p", Math.min(100, n/54*100)+"%"); }); o.observe({ type: "resource", buffered: true }); }
 </script>
 <script type="module">
 // un fichier perdu en route : on recharge une fois, puis on le dit

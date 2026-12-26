@@ -37,13 +37,17 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - Sauvegarde : `localStorage`, clé `kage-progression`. Safari efface ces données après 7 jours d'utilisation sans visite du site, sauf si le jeu est sur l'écran d'accueil.
 - Fondus : tout ce qui apparaît ou disparaît en transparence se dessine après la brume (`sTrace`) et compare lui-même les distances (`DEVANT`, `js/bandes.js`). En pointillés dans la scène, la brume fait ressortir la trame.
 - `R.compile` doit se faire avec la bonne image de destination (`setRenderTarget`), sinon tout est recalculé à la première apparition. Contrôle : `__R.info.programs.length` ne doit plus monter après la première image.
+- Fait le 26/12/2026 : le premier sort, le corbeau de brume (`js/sort.js`, `js/corbeau.js`, `donnees/sorts.json`). Deux parades chargent la lame ; maintenir le doigt à droite 0,28 s puis relâcher le lâche ; un glissé reste une coupe et garde la charge. Contact à 0,92 s : `Duel.ouvre`, même ouverture qu'après une parade, son attaque en cours est perdue. Sans adversaire, il file devant et ouvre un mur de brume. `?sort` : devant le guerrier, lame toujours chargée, rien de gardé.
+- Robot, 15 duels : résultats inchangés sans le sort ; avec, le corbeau remplace une parade sur trois (21 s de duel ramenées à 17 pour le joueur moyen).
+- Corbeau : aucun modèle, 266 grandes plumes replacées à chaque image et 587 petites fixes. Dessiné après la brume dans `rtC`, qui a pour cela sa propre profondeur. Deux passes : le cœur opaque d'abord (il écrit la profondeur, jamais à demi transparent, sinon le fond pique au travers), les bords doux ensuite. Une valeur propre à une plume se passe en `flat varying`, sinon elle change d'un pixel à l'autre.
+- Pas encore mesuré sur iPhone : ligne « Corbeau » de `?mesure`.
 - La chauffe est la vraie limite : après 40 s d'essais à 300 %, le même iPhone est tombé de 34 à 13 i/s, puis à 30 à 200 %. Safari plafonne à 30 i/s en forte chauffe ou en économie d'énergie. `js/nettete.js` reconnaît ce plafond et ne baisse plus la netteté pour rien. Juger une mesure avec les lignes « Écran libre » : 60 au début et 30 à la fin = chauffe.
 - Tout nouvel objet du décor passe par `bande` (`js/decor.js`) : une version proche, une version lointaine, seule la partie utile est dessinée.
 - Les images intermédiaires sont en demi-précision : toute valeur au-delà de 65 504 devient « infini » sur l'iPhone, puis noir. Le cloud ne le montre pas. C'est arrivé avec la distance du ciel (corrigé le 26/12/2026, `LOIN` dans `js/jeu.js`) : plafonner tout ce qu'on y range.
 - Brume sans trame : décalage en damier 3 x 3 (`js/brume.js`) et passe `qDoux` (`js/jeu.js`) qui en fait la moyenne exacte. Ne changer l'un qu'avec l'autre. Les rayons de soleil sont calculés une fois au chargement dans un volume (`rayons`, `js/brume.js`) : si le décor ou le soleil bouge, il faut le recalculer.
 - Modèle de l'arme : ne pas retoucher le GLB à la main, modifier `outils/arme.py` et le relancer. Les coudes sont écrits à deux endroits : `outils/bras.py` et `js/sabre.js`.
 - 48 i/s sur l'iPhone d'Adam avec la première version de l'arme : triangles d'environ un pixel, chacun calculé plusieurs fois. Allégée à image égale (397 000 triangles par image ramenés à 139 000). Un triangle doit couvrir plusieurs pixels ; compter les ombres, qui redessinent tout. Mesuré ensuite, 25/12/2026 : 60 i/s à 200 % face au mur (creux 56), 60 avec quatre coupes (creux 53), 53 à 300 %, 34 à 300 % avec quatre coupes (60 sans la brume, 44 avec une brume calculée au tiers). La mesure se fait à l'arrêt : vérifier aussi le compteur en marchant.
-- Refaire la mesure sur l'iPhone (page ouverte avec `?mesure`, 28 s ; `?mesure=long` : 4 min de jeu automatique ; `?mesure=details` : coût de chaque élément, chauffe beaucoup) après chaque étape. Sous 55 i/s à 200 % : alléger avant d'ajouter.
+- Refaire la mesure sur l'iPhone (page ouverte avec `?mesure`, 31 s ; `?mesure=long` : 4 min de jeu automatique ; `?mesure=details` : coût de chaque élément, chauffe beaucoup) après chaque étape. Sous 55 i/s à 200 % : alléger avant d'ajouter.
 
 ## Ordre de travail
 
@@ -83,5 +87,5 @@ Les ranger en trois listes : à pousser, à supprimer, à ne pas toucher. **À n
 ## Mise en ligne
 
 `git push origin main && git push origin main:gh-pages`. Ne plus toucher à `sw.js` : le remplacer pendant un chargement coupait les téléchargements et la page restait bloquée (iPhone d'Adam, 26/12/2026, reproduit dans WebKit). Le réseau passe d'abord, une nouvelle version est donc vue sans changer ce fichier.
-Tester le chargement dans WebKit (`playwright-core install webkit`), pas seulement Chrome, y compris le passage de l'ancienne version à la nouvelle. Le trait de chargement compte 51 fichiers (`index.html`) : mettre ce nombre à jour si on en ajoute.
+Tester le chargement dans WebKit (`playwright-core install webkit`), pas seulement Chrome, y compris le passage de l'ancienne version à la nouvelle. Le trait de chargement compte 54 fichiers (`index.html`) : mettre ce nombre à jour si on en ajoute.
 Page : https://adamfast-tech.github.io/kage-no-kokoromi/

@@ -63,3 +63,14 @@
 6. Rouge cinabre : ce que l'on gagne. Noir : ce que l'on a déjà.
 7. Coupée net : le haut reste pendu et se balance, le bas décroche, se courbe et plane, il ne tombe pas droit.
 8. La fente est exactement là où la lame est passée.
+
+## Corbeau de brume
+
+1. Grand corbeau : 1,3 m d'envergure, dix grandes plumes au bout de l'aile, écartées comme des doigts, les septième et huitième les plus longues.
+2. L'aile casse au poignet : ouverte et tendue quand elle descend, à demi repliée quand elle remonte.
+3. Les plumes plient sous l'effort, surtout au bout, et se recouvrent comme des tuiles.
+4. Bec épais, courbé seulement à la pointe ; plumes ébouriffées à la gorge ; queue en coin.
+5. Noir presque sans couleur : c'est le ciel qui glisse dessus, avec un léger lustre bleu.
+6. Il plonge ailes serrées, freine ailes ouvertes, serres en avant au dernier moment.
+7. Il sort de la lame bec d'abord et se défait par la queue.
+8. Fumée noire près de lui, pâle comme la brume en s'éloignant.

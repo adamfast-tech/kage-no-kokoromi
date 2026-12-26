@@ -1,0 +1,12 @@
+{
+  "corbeau": {
+    "nom": "Corbeau de brume",
+    "charge": 2,
+    "maintien": 0.28,
+    "portee": 7,
+    "contact": 0.92,
+    "fin": 1.28,
+    "taille": 1.25,
+    "libre": { "distance": 15, "duree": 2.1 }
+  }
+}

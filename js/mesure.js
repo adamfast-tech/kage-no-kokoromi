@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Nettete } from './nettete.js';
 const T0 = window.__MESURE || 3000, MODE = new URLSearchParams(location.search).get('mesure'), attends = ms => new Promise(r => setTimeout(r, ms));
-export async function mesure({ J, ennemi, duel, brume, sabre, scene, pas, image, coup, actif, R, cadre }) {
+export async function mesure({ J, ennemi, duel, sort, brume, sabre, scene, pas, image, coup, actif, R, cadre }) {
   for (const id of ['aide', 'tourne']) document.getElementById(id).style.display = 'none';
   const etat = document.getElementById('ips'), arbres = scene.children.filter(o => o.isInstancedMesh), L = []; let durees = [], avant = 0, stop = false, marche = null, rien = false;
   const boucle = t => { if (avant) durees.push(t-avant); avant = t; if (marche) marche(t); if (!rien) image(); if (!stop) requestAnimationFrame(boucle); };
@@ -44,7 +44,7 @@ export async function mesure({ J, ennemi, duel, brume, sabre, scene, pas, image,
   // guerrier en garde à quatre mètres, version détaillée
   const place = d => { ennemi.recommence(); duel.remet(); J.x = J.cap = 0; J.z = -46; ennemi.place(0, -46-d); ennemi.vu = true; }; place(4); ennemi.calme = true; marche = () => pas(1/60); ligne(`Guerrier à 4 m, ${p2*100} %`, await ips('guerrier'));
   // duel automatique, de près : il attaque, on pare et on riposte
-  place(2.4); ennemi.calme = false; { let q = null, der = 0; marche = () => { const a = ennemi.attaque; duel.vieJ = 3; if (duel.vieE < 2) duel.vieE = 3; if (a && q !== a && ennemi.t > a.contact-.16) { q = a; coup(-a.sens[0], a.sens[1] ? .3 : -.2); } else if (!a) q = null; if (ennemi.ouvert && ennemi.t-der > .3 && ennemi.t < .6) { der = ennemi.t; coup(.8, -.6); } else if (!ennemi.ouvert) der = 0; pas(1/60); }; } ligne(`Duel, ${p2*100} %`, await ips('duel')); marche = null; ennemi.recommence(); duel.remet(); brume.avance(99); J.x = J.cap = 0; J.z = -6.7; pas(.016); for (const [x, y] of [[-.7, -.7], [.8, -.5], [1, .1], [0, -1]]) { coup(x, y); for (let i = 0; i < 48; i++) pas(1/60); }
+  place(2.4); ennemi.calme = false; { let q = null, der = 0; marche = () => { const a = ennemi.attaque; duel.vieJ = 3; if (duel.vieE < 2) duel.vieE = 3; if (a && q !== a && ennemi.t > a.contact-.16) { q = a; coup(-a.sens[0], a.sens[1] ? .3 : -.2); } else if (!a) q = null; if (ennemi.ouvert && ennemi.t-der > .3 && ennemi.t < .6) { der = ennemi.t; coup(.8, -.6); } else if (!ennemi.ouvert) der = 0; pas(1/60); }; } ligne(`Duel, ${p2*100} %`, await ips('duel')); ennemi.recommence(); duel.remet(); place(2.6); ennemi.calme = true; marche = () => { sort.charge = 2; if (sort.t < 0 && sort.niveau > .4) { sort.tenu = 9; sort.relache(); } pas(1/60); }; ligne(`Corbeau, ${p2*100} %`, await ips('corbeau')); sort.charge = 0; ennemi.calme = false; marche = null; ennemi.recommence(); duel.remet(); brume.avance(99); J.x = J.cap = 0; J.z = -6.7; pas(.016); for (const [x, y] of [[-.7, -.7], [.8, -.5], [1, .1], [0, -1]]) { coup(x, y); for (let i = 0; i < 48; i++) pas(1/60); }
   ligne(`Mur de brume, ${p2*100} %, à la fin`, await ips('même réglage qu’au début')); }
   if (await libre('à la fin') < 45) L.push('Le téléphone s’est bridé à 30 : chauffe ou économie d’énergie.');
   const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); L.push(`Écran ${innerWidth}×${innerHeight}, densité ${devicePixelRatio}`, `GPU : ${x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'inconnu'}`);
