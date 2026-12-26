@@ -18,8 +18,10 @@ const soleil = new THREE.DirectionalLight(JOUR.soleil, JOUR.force); soleil.posit
 
 // ---------- image ----------
 const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}', PA = { tD: {value: null}, iP: {value: new THREE.Matrix4()}, P: {value: new THREE.Matrix4()}, R: {value: new THREE.Vector2()}, on: {value: true} };
+// distance rangée en demi-précision : au-delà de 65 504 l'iPhone écrit « infini » et le ciel devient noir. Plafonnée ici et dans qMix, bien au-dessus du décor le plus lointain (6 000)
+const LOIN = '20000.';
 const qAO = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: PA, vertexShader: VS, fragmentShader: `varying vec2 u;uniform sampler2D tD;uniform mat4 iP,P;uniform vec2 R;uniform bool on;vec3 vp(vec2 q){vec4 p=iP*vec4(vec3(q,texture2D(tD,q).r)*2.-1.,1.);return p.xyz/p.w;}float neuf(vec2 p){vec2 q=mod(floor(p),3.);float i=q.x+q.y*3.;return (mod(i*4.,9.)+.5)/9.;}
-  void main(){float D=texture2D(tD,u).r,Z=1./(1.00001-D);if(!on||D>.99999){gl_FragColor=vec4(1.,Z,0.,1.);return;}vec3 p=vp(u);vec2 e=1./R;vec3 a=vp(u+vec2(e.x,0.))-p,b=p-vp(u-vec2(e.x,0.)),c=vp(u+vec2(0.,e.y))-p,d=p-vp(u-vec2(0.,e.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
+  void main(){float D=texture2D(tD,u).r,Z=min(1./(1.00001-D),${LOIN});if(!on||D>.99999){gl_FragColor=vec4(1.,Z,0.,1.);return;}vec3 p=vp(u);vec2 e=1./R;vec3 a=vp(u+vec2(e.x,0.))-p,b=p-vp(u-vec2(e.x,0.)),c=vp(u+vec2(0.,e.y))-p,d=p-vp(u-vec2(0.,e.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
   float rad=clamp(-p.z*.12,.035,.6),s=0.,j=neuf(gl_FragCoord.xy)*6.283;vec2 k=vec2(P[0][0],P[1][1])*.5*rad/-p.z;for(int i=0;i<14;i++){float f=(float(i)+.5)/14.,g=j+float(i)*2.39996;vec3 v=vp(u+vec2(cos(g),sin(g))*k*sqrt(f))-p;float q=dot(v,v);s+=max(dot(n,v)/sqrt(q+1e-7)-.12,0.)*max(1.-q/(rad*rad),0.);}gl_FragColor=vec4(pow(clamp(1.-s/14.*3.6,0.,1.),1.4),Z,0.,1.);}` }));
 const VOISIN = 'float vo(float a,float z){float r=abs(a-z)/z*30.;return exp(-r)+.004/(1.+r*r);}';
 // moyenne exacte du damier de 3 x 3, faite à mi-taille ; ne mélange que des points à la même distance. Sorties : brume, puis ombre de contact et distance
@@ -28,7 +30,7 @@ const qDoux = new FullScreenQuad(new THREE.ShaderMaterial({ glslVersion: THREE.G
 const qMix = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { c: {value: null}, a: {value: null}, f: {value: null}, tD: PA.tD, H: PA.R }, vertexShader: VS, fragmentShader: `varying vec2 u;uniform sampler2D c,a,f,tD;uniform vec2 H;${VOISIN}
   float pr(float z){return smoothstep(42.5,32.5,z);}
   // bord de l'arme : la brume s'arrête en fondu sur un pixel et prend la profondeur du fond, sinon la silhouette crénelle
-  void main(){vec3 o=texture2D(c,u).rgb;float z=1./(1.00001-texture2D(tD,u).r);vec2 g=u*H-.5,b=floor(g),t=g-b,e=1./H,q=(b+.5)*e;      // quatre points voisins calculés à mi-taille, choisis selon leur distance : pas de brume qui bave
+  void main(){vec3 o=texture2D(c,u).rgb;float z=min(1./(1.00001-texture2D(tD,u).r),${LOIN});vec2 g=u*H-.5,b=floor(g),t=g-b,e=1./H,q=(b+.5)*e;      // quatre points voisins calculés à mi-taille, choisis selon leur distance : pas de brume qui bave
     vec2 A[4];A[0]=texture2D(a,q).rg;A[1]=texture2D(a,q+vec2(e.x,0.)).rg;A[2]=texture2D(a,q+vec2(0.,e.y)).rg;A[3]=texture2D(a,q+e).rg;
     float pres=(pr(z)*2.+pr(A[0].g)+pr(A[1].g)+pr(A[2].g)+pr(A[3].g))/6.;if(pres>.01&&pres<.99)z=max(z,max(max(A[0].g,A[1].g),max(A[2].g,A[3].g)));
     vec4 w=vec4((1.-t.x)*(1.-t.y),t.x*(1.-t.y),(1.-t.x)*t.y,t.x*t.y)*vec4(vo(A[0].g,z),vo(A[1].g,z),vo(A[2].g,z),vo(A[3].g,z));w/=dot(w,vec4(1.));
