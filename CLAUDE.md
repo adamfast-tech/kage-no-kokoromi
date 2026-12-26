@@ -13,7 +13,7 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - Univers, noms et personnages originaux.
 - Modèles 3D : codés avec Blender, ou libres de droits et redistribuables (dépôt public). Noter la source et la licence dans `CREDITS.md`. Demander avant tout achat ou crédit payant.
 - Ennemis, sorts, équipements, niveaux et dialogues dans des fichiers JSON, jamais dans le code.
-- Les textes affichés viennent d'Adam. S'il en manque un, écrire `[TEXTE]`.
+- Les textes affichés viennent d'Adam. S'il en manque un, écrire `[TEXTE]`. Exception donnée le 26/12/2026 : Claude invente les noms (améliorations, sorts), courts et en français. L'histoire et les dialogues restent à Adam.
 - Pas de phare, pas de cloche géante : réflexes connus du modèle.
 - 60 i/s visés sur iPhone. Mesuré le 25/12/2026 sur celui d'Adam, scène du banc : 58 à 60 i/s tous effets activés jusqu'à 200 %, 51 à 59 à 300 %. Rester en WebGL. Compteur toujours disponible. Aucun chiffre du cloud ne vaut pour l'iPhone.
 - Version grise allégée, même jour, même iPhone : 60 i/s à 200 % face au mur, 60 avec quatre coupes ouvertes, 50 à 300 %. Presque tout le coût vient de la brume ; arbres, sabre et ombres de contact ne pèsent rien. Netteté plafonnée à 200 %. Marge estimée pour les lumières : 3 ms par image dans le pire cas.
@@ -32,7 +32,7 @@ Un sabre qui fend la brume. La brume est la matière du jeu : murs, couloirs, en
 - Fait le 26/12/2026 : le son. Bruits calculés au chargement (`js/sons.js`, 0,45 s dans le cloud), mixage dans `js/son.js`, volumes dans `donnees/sons.json`, page d'écoute `?sons`. Le son part une image après le contact. Mesuré sur une partie simulée : -21 LUFS, crête -1 dB, devant un mur fermé les aigus perdent 45 dB et reviennent après la coupe, silence complet de 0,16 s sur le coup final.
 - Trois sons de parade, un par attaque (`parade` dans `donnees/sons.json`) : lourde pour `tailleD`, claire pour `tailleG`, sèche pour `revers`. Une attaque absente de la liste prend la lourde : en ajouter une ligne pour chaque nouvelle attaque.
 - Son sur iPhone : il ne démarre qu'au premier geste, se tait en mode silencieux, et l'écho doit être à la cadence de l'appareil (48 000), sinon Safari refuse tout. Claude n'entend rien : l'avis d'Adam décide.
-- Fait le 26/12/2026 : la progression. Une victoire = une amélioration, choisie en tranchant une bande de papier. Réglages et noms dans `donnees/progression.json` (noms encore en `[TEXTE]`), règles et sauvegarde dans `js/progression.js`, bandes dans `js/bandes.js`, dessins au pinceau dans `js/encre.js`. `?choix` montre le choix sans rien garder, `?neuf` efface la sauvegarde. Le guerrier ne revient qu'une fois le choix fait ; partie quittée avant : les bandes attendent au début de l'allée.
+- Fait le 26/12/2026 : la progression. Une victoire = une amélioration, choisie en tranchant une bande de papier. Réglages et noms dans `donnees/progression.json` (Souffle, Éclaircie, Allonge), règles et sauvegarde dans `js/progression.js`, bandes dans `js/bandes.js`, dessins au pinceau dans `js/encre.js`. `?choix` montre le choix sans rien garder, `?neuf` efface la sauvegarde. Le guerrier ne revient qu'une fois le choix fait ; partie quittée avant : les bandes attendent au début de l'allée.
 - Améliorations : vie (+1, deux fois), brume (la coupe reste ouverte plus longtemps : 9 s, 11,7 s, 14,3 s, 17 s), allonge (+0,25 m, deux fois, seulement sur un coup dans l'ouverture : la parade ne change pas). L'allonge rend jouable « reculer, il manque, frapper » : sans elle ce joueur simulé gagne 9 duels sur 12 en 53 s, avec elle 12 sur 12 en 18 s sans une blessure, à condition de réagir en 0,2 s ; à 0,3 s il perd toujours.
 - Sauvegarde : `localStorage`, clé `kage-progression`. Safari efface ces données après 7 jours d'utilisation sans visite du site, sauf si le jeu est sur l'écran d'accueil.
 - Fondus : tout ce qui apparaît ou disparaît en transparence se dessine après la brume (`sTrace`) et compare lui-même les distances (`DEVANT`, `js/bandes.js`). En pointillés dans la scène, la brume fait ressortir la trame.
@@ -78,7 +78,7 @@ Pour chaque réglage, viser un chiffre et laisser la méthode libre. Tester une 
 
 Un seul changement à la fois. S'il sent un défaut sans pouvoir le nommer : trois versions côte à côte, un seul nombre changé. Après deux corrections ratées : lister trois causes possibles et tester chacune.
 
-Les ranger en trois listes : à pousser, à supprimer, à ne pas toucher. **À ne pas toucher** (joué sur iPhone le 26/12/2026) : la parade, son délai, le déroulé du duel, et les sons (validés le même jour). Montrer l'ancienne et la nouvelle version côte à côte. Si l'ancienne gagne quelque part, reprendre cette partie.
+Les ranger en trois listes : à pousser, à supprimer, à ne pas toucher. **À ne pas toucher** (joué sur iPhone le 26/12/2026) : la parade, son délai, le déroulé du duel, les sons, et les bandes de papier (validés le même jour). Montrer l'ancienne et la nouvelle version côte à côte. Si l'ancienne gagne quelque part, reprendre cette partie.
 
 ## Mise en ligne
 
