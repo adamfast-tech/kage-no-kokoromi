@@ -4,7 +4,7 @@ Jeu de samouraï à la première personne : un sabre qui fend la brume. Three.js
 
 Jouer : https://adamfast-tech.github.io/kage-no-kokoromi/
 
-- **Étape en cours** : le son. Tous les bruits sont fabriqués par calcul ; la brume les étouffe, la coupe les ouvre. Page d'écoute : https://adamfast-tech.github.io/kage-no-kokoromi/?sons
+- **Étape en cours** : la progression. Après une victoire, trois bandes de papier sortent de la brume ; on tranche celle que l'on veut. Le choix est gardé sur l'appareil. Voir le choix tout de suite : https://adamfast-tech.github.io/kage-no-kokoromi/?choix ; repartir de zéro : `?neuf`. Page d'écoute des sons : `?sons`
 - **Parer** : couper à l'encontre de sa lame, au moment où elle arrive. Une parade l'ouvre : c'est là qu'il faut frapper.
 - **iPhone** : pouce gauche pour marcher et tourner, geste à droite pour couper.
 - **PC** : flèches ou ZQSD, glisser la souris pour couper, espace pour une coupe directe.
@@ -21,8 +21,9 @@ Jouer : https://adamfast-tech.github.io/kage-no-kokoromi/
 - `js/guerrier.js` : le guerrier et ses mouvements
 - `js/duel.js` : ses décisions, la parade, les coups qui portent, les vies
 - `js/effets.js` : étincelles, reflet de l'acier, entaille et bouffées de brume
+- `js/progression.js` : victoires, améliorations, sauvegarde ; `js/bandes.js` : bandes de papier ; `js/encre.js` : leurs dessins au pinceau
 - `js/sons.js` : fabrication des bruits ; `js/son.js` : mixage en jeu ; `js/ecoute.js` : page d'écoute (`?sons`)
-- `donnees/` : réglages du combat (`ennemis.json`, `joueur.json`) et du son (`sons.json`)
+- `donnees/` : réglages du combat (`ennemis.json`, `joueur.json`) du son (`sons.json`) et de la progression (`progression.json`)
 - `js/decor.js`, `js/terrain.js` : allée, torii, relief
 - `modeles/decor/` : textures du décor, fabriquées par `outils/textures.py` (photos Poly Haven) et `outils/feuillage.py` (dessin)
 - `modeles/` : arme et textures, fabriquées par `outils/manches.py` puis `outils/arme.py` (Blender en Python ; `bpy`, `numpy`, `Pillow`). `outils/source/` : main de départ et calcul de la prise (`scipy`)

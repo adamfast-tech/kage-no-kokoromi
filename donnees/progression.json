@@ -1,0 +1,10 @@
+{
+  "ameliorations": [
+    { "id": "vie", "nom": "[TEXTE]", "max": 2, "gain": 1 },
+    { "id": "brume", "nom": "[TEXTE]", "max": 3, "gain": 0.5 },
+    { "id": "portee", "nom": "[TEXTE]", "max": 2, "gain": 0.25 }
+  ],
+  "attente": 4.0,
+  "distance": 1.5,
+  "ecart": 0.60
+}

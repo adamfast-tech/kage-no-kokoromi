@@ -52,3 +52,14 @@
 6. La brume mange les aigus d'abord ; on entend le poids avant de voir la forme.
 7. Avant une frappe, le vent se tait.
 8. Un téléphone ne rend presque rien sous 250 Hz : le poids doit s'entendre au-dessus.
+
+## Bandes de papier
+
+1. Papier washi : longues fibres visibles, bords barbés, jamais coupés à la règle.
+2. Un trou renforcé d'un petit carré collé, une corde de chanvre nouée au-dessus, deux brins qui dépassent.
+3. Le soleil est derrière : la feuille est éclairée par la lumière qui la traverse, l'encre l'arrête.
+4. Chacune bouge à son rythme, surtout en bas ; plis, biais et hauteur différents.
+5. Encre : pleine au départ du trait, sèche à l'arrivée, on voit les poils du pinceau.
+6. Rouge cinabre : ce que l'on gagne. Noir : ce que l'on a déjà.
+7. Coupée net : le haut reste pendu et se balance, le bas décroche, se courbe et plane, il ne tombe pas droit.
+8. La fente est exactement là où la lame est passée.

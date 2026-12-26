@@ -29,8 +29,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <svg id="tourne" viewBox="0 0 100 100"><rect x="34" y="14" width="32" height="56" rx="6"/><path d="M20 78c14 14 46 14 60 0M80 78l1 12M80 78l-12 1"/></svg>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
 <script>
-// trait de chargement : fichiers reçus sur le total attendu (47)
-{ let n = 0; const m = document.getElementById("msg"), o = new PerformanceObserver(l => { if (!m.isConnected) return o.disconnect(); n += l.getEntries().length; m.style.setProperty("--p", Math.min(100, n/47*100)+"%"); }); o.observe({ type: "resource", buffered: true }); }
+// trait de chargement : fichiers reçus sur le total attendu (51)
+{ let n = 0; const m = document.getElementById("msg"), o = new PerformanceObserver(l => { if (!m.isConnected) return o.disconnect(); n += l.getEntries().length; m.style.setProperty("--p", Math.min(100, n/51*100)+"%"); }); o.observe({ type: "resource", buffered: true }); }
 </script>
 <script type="module">
 // un fichier perdu en route : on recharge une fois, puis on le dit
