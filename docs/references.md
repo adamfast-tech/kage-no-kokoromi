@@ -19,3 +19,14 @@
 6. Roche : enfoncée dans le sol, jamais posée dessus.
 7. Lointain : chaque rangée d'arbres plus pâle que la précédente.
 8. Ombre bleutée, soleil doré : les deux ensemble, jamais l'un sans l'autre.
+
+## Guerrier en armure
+
+1. Silhouette : casque large, plaques d'épaules carrées, taille serrée, jupe de plaques évasée, jambes fines. Reconnaissable en ombre chinoise.
+2. Lames superposées comme des tuiles : chaque bord bas passe devant la lame du dessous et lui fait de l'ombre.
+3. Lacets de soie en rangs verticaux réguliers ; la laque sombre se voit entre eux.
+4. Les plaques pendent : le bras monte, la plaque d'épaule reste presque verticale. Elles ne plient jamais.
+5. Le tissu gonfle entre les plaques : manches, pantalon serré sous le genou par la jambière.
+6. Masque de fer : pli au milieu du front, joues ridées, fentes noires pour les yeux.
+7. Deux mains sur la poignée, coudes bas, lame vers l'adversaire ; fourreau à gauche, incliné vers l'arrière.
+8. Garde : un pied devant, talon arrière léger, genoux pliés, bassin de trois quarts. Le poids reste entre les pieds.

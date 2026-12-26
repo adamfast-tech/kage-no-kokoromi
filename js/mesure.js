@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Nettete } from './nettete.js';
 const T0 = window.__MESURE || 3000, MODE = new URLSearchParams(location.search).get('mesure'), attends = ms => new Promise(r => setTimeout(r, ms));
-export async function mesure({ J, brume, sabre, scene, pas, image, coup, actif, R, cadre }) {
+export async function mesure({ J, ennemi, brume, sabre, scene, pas, image, coup, actif, R, cadre }) {
   for (const id of ['aide', 'tourne']) document.getElementById(id).style.display = 'none';
   const etat = document.getElementById('ips'), arbres = scene.children.filter(o => o.isInstancedMesh), L = []; let durees = [], avant = 0, stop = false, marche = null, rien = false;
   const boucle = t => { if (avant) durees.push(t-avant); avant = t; if (marche) marche(t); if (!rien) image(); if (!stop) requestAnimationFrame(boucle); };
@@ -40,7 +40,9 @@ export async function mesure({ J, brume, sabre, scene, pas, image, coup, actif, 
   const ref2 = (await ips('référence, à la fin')).f; G.forEach(([nom, f], i) => { const r = ref+(ref2-ref)*(i+1)/(G.length+1), g = Math.round(f-r); L.push(`  ${nom} : ${g >= 0 ? '+' : ''}${g}`); }); L.push(`  (base à la fin : ${ref2.toFixed(0)})`);
   }
   // toute l'allée en marchant, murs compris
-  brume.avance(99); cadre(p2); { let t0 = 0; const T = T0*2.2; J.x = 0; J.cap = 0; marche = t => { t0 ||= t; J.z = 2.4-49*Math.min(1, (t-t0)/T); pas(.001); }; durees = []; etat.textContent = 'Mesure : traversée'; await attends(T); const d = durees.slice().sort((a, b) => a-b), s = d.reduce((a, b) => a+b, 0); ligne(`Traversée de l'allée, ${p2*100} %`, { f: 1000*d.length/s, bas: 1000/d[Math.min(d.length-1, Math.floor(d.length*.98))] }); marche = null; J.z = -6.7; pas(.016); }
+  brume.avance(99); cadre(p2); { let t0 = 0; const T = T0*2.2; J.x = 0; J.cap = 0; marche = t => { t0 ||= t; J.z = 2.4-49*Math.min(1, (t-t0)/T); pas(.001); }; durees = []; etat.textContent = 'Mesure : traversée'; await attends(T); const d = durees.slice().sort((a, b) => a-b), s = d.reduce((a, b) => a+b, 0); ligne(`Traversée de l'allée, ${p2*100} %`, { f: 1000*d.length/s, bas: 1000/d[Math.min(d.length-1, Math.floor(d.length*.98))] }); marche = null; }
+  // guerrier en garde à quatre mètres, version détaillée
+  J.x = J.cap = 0; J.z = -46; ennemi.but = 'garde'; ennemi.k = 0; ennemi.place(0, -50); marche = () => pas(1/60); ligne(`Guerrier à 4 m, ${p2*100} %`, await ips('guerrier')); marche = null; ennemi.place(0, -61); J.z = -6.7; pas(.016);
   ligne(`Mur de brume, ${p2*100} %, à la fin`, await ips('même réglage qu’au début')); }
   if (await libre('à la fin') < 45) L.push('Le téléphone s’est bridé à 30 : chauffe ou économie d’énergie.');
   const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); L.push(`Écran ${innerWidth}×${innerHeight}, densité ${devicePixelRatio}`, `GPU : ${x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'inconnu'}`);

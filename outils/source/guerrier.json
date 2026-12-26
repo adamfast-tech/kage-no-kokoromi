@@ -1,0 +1,11 @@
+{
+  "_": "Cotes du guerrier, en mètres et degrés. Corps : 1,76 m.",
+  "dessous": 0.022, "epaisseur": 0.0035, "avance": 0.006,
+  "plastron": { "bas": 0.985, "pas": 0.044, "haut": 0.056, "rangs": 6, "devant": [[60, 0.010], [55, 0.012], [49, 0.010], [43, 0.008]], "dos": [[60, 0.010], [56, 0.010], [52, 0.008], [47, 0.006]], "plaque": 0.062 },
+  "jupe": { "angles": [0, 48, 97, 150, -150, -97, -48], "y": 0.992, "demi": 0.079, "elargit": 0.0035, "rangs": 5, "pas": 0.052, "haut": 0.066, "penche": 13 },
+  "epaule": { "large": 0.255, "rangs": 5, "pas": 0.046, "haut": 0.060, "tete": 0.048, "rayon": 0.20, "x": 0.243, "y": 1.462, "z": 0.004 },
+  "casque": { "centre": [0, 1.686, 0.050], "rx": 0.108, "rz": 0.128, "h": 0.128, "cotes": 32, "visiere": 0.052, "nuque": { "rangs": 5, "pas": 0.032, "haut": 0.042, "ouvre": 64, "evase": 0.024 }, "croissant": [0.150, 0.026] },
+  "cuissard": { "haut": 0.80, "bas": 0.17, "angle": 74, "jeu": 0.024 },
+  "jambiere": { "haut": 0.09, "bas": 0.93, "angle": 112, "jeu": 0.010, "lattes": 7, "genou": 0.085 },
+  "fourreau": { "long": 0.76, "courbe": 0.020 }
+}

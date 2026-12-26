@@ -65,23 +65,7 @@ export function decor(scene, M) {
     hexa(.33, .4, .2, .1); c(.13, .175, .85, .62, 28, 6); hexa(.33, .19, .18, 1.13); for (let k = 0; k < 6; k++) l(new THREE.BoxGeometry(.06, .3, .06, 1, 3, 1), 1.37, Math.sin(k*1.047)*.22, Math.cos(k*1.047)*.22, k*1.047);
     l(new THREE.LatheGeometry([[0,-.01],[.22,-.01],[.45,0],[.45,.05],[.37,.07],[.23,.14],[.13,.23],[.07,.34],[0,.35]].map(q => new THREE.Vector2(...q)), 6), 1.53); l(new THREE.SphereGeometry(.085, 24, 16).scale(1, 1.3, 1), 1.94); });
   for (const n in lots) pose(mergeGeometries(lots[n]), M[n]);
-  scene.add(guerrier(M, pose));
   // le regard ne se retourne jamais : au-delà de 7 m derrière la caméra, plus rien à dessiner
   return { troncs: place, cache: z => { for (const f of bandes) f(z); } };
 }
 
-// Silhouette au bout de l'allée : casque, masque, armure. Pas de visage.
-function guerrier(M, pose) { const m = M.etoffe, T = .12; const G = new THREE.Group(); G.position.set(0, sol(FIN-3), FIN-3); const V = a => a.map(q => new THREE.Vector2(...q)), tour = (pts, y, sx = 1, sz = 1, seg = 48, mat = M.armure) => { const h = pts.reduce((a, p, i) => i ? a+Math.hypot(p[0]-pts[i-1][0], p[1]-pts[i-1][1]) : 0, 0), t = Math.max(...pts.map(p => p[0]))*2*Math.PI*sx, o = pose(uvTaille(new THREE.LatheGeometry(V(pts), seg), Math.round(t/T), h/T, 0), mat, 0, y, 0, 0, G); o.scale.set(sx, 1, sz); return o; };
-  for (const s of [-1, 1]) { const j = pose(new THREE.LatheGeometry(V([[.055,0],[.075,.05],[.088,.28],[.07,.44],[.095,.50],[.125,.60],[.135,.80],[.12,1.0]]), 28), m, s*.155, 0, s*.05, 0, G); j.scale.z = 1.1; j.rotation.z = s*.05; pose(uvCube(bloc(.12, .08, .29, s), T), M.etoffe, s*.155, .04, s*.05+.07, s*.25, G); }
-  for (let k = 0; k < 8; k++) { const a = k*Math.PI/4+.39, p = pose(uvCube(bloc(.2, .44, .03, k), T, k*.37), M.armure, Math.sin(a)*.27, .84, Math.cos(a)*.23, a, G); p.rotation.order = 'YXZ'; p.rotation.x = -.22; }
-  tour([[.19,0],[.235,.08],[.25,.3],[.235,.44],[.15,.53],[.09,.56]], .98, .86, .72);
-  for (const s of [-1, 1]) { for (let k = 0; k < 5; k++) { const p = pose(uvCube(bloc(.30, .088, .035, k+s), T, k*.21), M.armure, s*(.275+.017*k), 1.45-k*.074, .05, s*.72, G); p.rotation.order = 'YXZ'; p.rotation.x = -.2; }
-    const b = pose(new THREE.CapsuleGeometry(.065, .27, 8, 20), M.etoffe, s*.27, 1.24, 0, 0, G); b.rotation.z = s*.14; const a = pose(new THREE.CapsuleGeometry(.056, .25, 8, 20), M.fer, s*.285, 1.0, .11, 0, G); a.rotation.x = -.8; }
-  tour([[.0,.0],[.075,.0],[.085,.1],[.07,.16]], 1.5, 1, 1, 24, M.etoffe); // cou
-  tour([[.0,.0],[.06,.0],[.092,.05],[.105,.13],[.1,.2]], 1.56, .95, 1.08, 40, M.fer); // masque
-  const nez = pose(new THREE.ConeGeometry(.02, .07, 12), M.fer, 0, 1.665, .115, 0, G); nez.rotation.x = .35;
-  tour([[.158,0],[.156,.05],[.135,.115],[.085,.165],[.025,.185],[.022,.2],[0,.2]], 1.72, 1, 1.12, 56, M.fer); // bol du casque
-  for (let k = 0; k < 4; k++) { const c = pose(uvTaille(new THREE.CylinderGeometry(.165+.024*k, .195+.027*k, .05, 48, 1, true, .62, Math.PI*2-1.24), 9, .42, 0), M.armure, 0, 1.715-k*.042, 0, 0, G); c.scale.z = 1.05; } // couvre-nuque
-  const v = pose(new THREE.CylinderGeometry(.162, .215, .025, 40, 1, true, -.75, 1.5), M.fer, 0, 1.722, .015, 0, G); v.scale.z = 1.15;
-  const cr = new THREE.Shape(), cp = []; for (let i = 0; i <= 40; i++) { const a = Math.PI*(1.0+i/40); cp.push(new THREE.Vector2(Math.cos(a)*.235, Math.sin(a)*.235)); } for (let i = 40; i >= 0; i--) { const a = Math.PI*(1.0+i/40); cp.push(new THREE.Vector2(Math.cos(a)*.215, .062+Math.sin(a)*.215)); } cr.setFromPoints(cp); pose(new THREE.ExtrudeGeometry(cr, { depth: .008, bevelEnabled: false, curveSegments: 40 }), M.or, 0, 2.09, .175, 0, G); // croissant
-  const lame = pose(uvCube(bloc(.03, .76, .012, 3, .004), .5), M.fer, .30, .60, .52, 0, G); lame.rotation.x = -2.2; return G; }
