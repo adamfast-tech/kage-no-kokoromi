@@ -6,7 +6,7 @@ const borne = (x, a, b) => Math.min(b, Math.max(a, x)), V = () => new THREE.Vect
 export class Duel {
   constructor(j, e, sabre, J, cam) { Object.assign(this, { j, e, o: e.o, sabre, J, cam }); this.effets = new Effets(); this.hasard = Math.random; this.voile = this.secousse = 0; this.calmeVue = matchMedia('(prefers-reduced-motion:reduce)').matches; this.fente = this.fige = this.tangage = this.baisse = 0; this.journal = []; this.remet(); }
   remet() { this.vieJ = this.j.vie; this.vieE = this.o.vie; this.attente = 1.1; this.bloques = 0; this.c = null; this.juge = true; this.mort = -1; this.chute = -1; this.riposte = 0; this.coup = 0; this.e.mini = this.o.distance.mini; }
-  note(x) { this.journal.push([+this.T.toFixed(2), x, this.vieJ, this.vieE]); if (this.journal.length > 400) this.journal.shift(); }
+  note(x) { this.sur?.(x, this); this.journal.push([+this.T.toFixed(2), x, this.vieJ, this.vieE]); if (this.journal.length > 400) this.journal.shift(); }
   get d() { return this.e.distance(this.J); }
   get vise() { const p = this.e.g.position, a = Math.atan2(this.J.x-p.x, this.J.z-p.z); return Math.abs(a-this.J.cap) < .55; }
   get la() { return this.chute < 0 && this.e.vu; }      // il est entré dans le duel

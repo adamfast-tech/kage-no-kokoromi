@@ -41,3 +41,14 @@
 6. Un coup reçu se lit dans l'épaule et les appuis : le buste tourne, deux pas en arrière.
 7. Jamais de sang : la brume sort de l'entaille. Étincelles pour les lames, brume pour les corps.
 8. La vie du joueur, c'est la brume qui entre par les bords. Ses coups la repoussent.
+
+## Son
+
+1. Deux lames qui se heurtent : un contact mat et très court, puis un frémissement, puis seulement le chant de l'acier. Jamais une cloche.
+2. Les mains étouffent les graves de la lame : le chant est surtout entre 1 500 et 6 000 Hz.
+3. Une lame qui fend l'air monte puis redescend, et passe d'un côté à l'autre.
+4. Sandale de paille : talon doux, puis avant du pied. Le guerrier : un pas lourd, puis les plaques qui retombent.
+5. Une forêt renvoie peu : quelques échos secs sur les troncs, une traîne courte sans aigus.
+6. La brume mange les aigus d'abord ; on entend le poids avant de voir la forme.
+7. Avant une frappe, le vent se tait.
+8. Un téléphone ne rend presque rien sous 250 Hz : le poids doit s'entendre au-dessus.

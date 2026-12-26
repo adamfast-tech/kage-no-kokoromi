@@ -4,7 +4,7 @@ Jeu de samouraï à la première personne : un sabre qui fend la brume. Three.js
 
 Jouer : https://adamfast-tech.github.io/kage-no-kokoromi/
 
-- **Étape en cours** : le combat. Le guerrier sort de la brume, attaque, bloque, se laisse ouvrir par une parade, tombe et disparaît. Le son vient ensuite.
+- **Étape en cours** : le son. Tous les bruits sont fabriqués par calcul ; la brume les étouffe, la coupe les ouvre. Page d'écoute : https://adamfast-tech.github.io/kage-no-kokoromi/?sons
 - **Parer** : couper à l'encontre de sa lame, au moment où elle arrive. Une parade l'ouvre : c'est là qu'il faut frapper.
 - **iPhone** : pouce gauche pour marcher et tourner, geste à droite pour couper.
 - **PC** : flèches ou ZQSD, glisser la souris pour couper, espace pour une coupe directe.
@@ -21,7 +21,8 @@ Jouer : https://adamfast-tech.github.io/kage-no-kokoromi/
 - `js/guerrier.js` : le guerrier et ses mouvements
 - `js/duel.js` : ses décisions, la parade, les coups qui portent, les vies
 - `js/effets.js` : étincelles, reflet de l'acier, entaille et bouffées de brume
-- `donnees/` : réglages du combat (`ennemis.json`, `joueur.json`)
+- `js/sons.js` : fabrication des bruits ; `js/son.js` : mixage en jeu ; `js/ecoute.js` : page d'écoute (`?sons`)
+- `donnees/` : réglages du combat (`ennemis.json`, `joueur.json`) et du son (`sons.json`)
 - `js/decor.js`, `js/terrain.js` : allée, torii, relief
 - `modeles/decor/` : textures du décor, fabriquées par `outils/textures.py` (photos Poly Haven) et `outils/feuillage.py` (dessin)
 - `modeles/` : arme et textures, fabriquées par `outils/manches.py` puis `outils/arme.py` (Blender en Python ; `bpy`, `numpy`, `Pillow`). `outils/source/` : main de départ et calcul de la prise (`scipy`)
