@@ -6,8 +6,9 @@ import { sol } from './terrain.js';
 const LAME = [[-.003, -.0452, .1366], [.1296, .1601, .8139]];      // garde et pointe du sabre, dans le repère de la main droite (outils/gestes.py)
 const V = .80, FONDU = .38, SEMELLE = .012;              // vitesse de la marche (m/s, liée au mouvement), fondu entre garde et marche (s), épaisseur de la sandale
 const lisse = x => { x = Math.min(1, Math.max(0, x)); return x*x*(3-2*x); }, borne = (x, a, b) => Math.min(b, Math.max(a, x));
+const CORPS = new THREE.Sphere(new THREE.Vector3(), 3.2);      // il tient dedans, sabre tendu et pas en avant compris
 export class Guerrier {
-  constructor(o) { this.o = o; this.g = new THREE.Group(); this.v = new THREE.Vector3(); this.cap = 0; this.mini = 0; this.calme = false; this.vitesse = 1; this.lame = [new THREE.Vector3(), new THREE.Vector3()]; }
+  constructor(o) { this.o = o; this.g = new THREE.Group(); this.v = new THREE.Vector3(); this.cap = 0; this.mini = 0; this.la = true; this.calme = false; this.vitesse = 1; this.lame = [new THREE.Vector3(), new THREE.Vector3()]; }
   async charge(f, M) { const t = await new GLTFLoader().loadAsync(f); this.g.add(t.scene); this.M = M; this.pieces = []; t.scene.traverse(o => { if (o.isMesh) { this.pieces.push([o, o.material.name]); o.material = M[o.material.name]; o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true; } this[o.name] ??= o; });
     this.mix = new THREE.AnimationMixer(t.scene); this.a = {}; for (const c of t.animations) { const a = this.a[c.name] = this.mix.clipAction(c); a.play(); a.setEffectiveWeight(0); a.timeScale = 0; if (c.userData.racine) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } }
     this.recommence(); return this; }
@@ -34,7 +35,7 @@ export class Guerrier {
   // lame dans le monde : de la garde à la pointe
   suitLame() { this.main_r.updateWorldMatrix(true, false); this.lame[0].fromArray(LAME[0]).applyMatrix4(this.main_r.matrixWorld); this.lame[1].fromArray(LAME[1]).applyMatrix4(this.main_r.matrixWorld); return this.lame; }
   // version selon la distance, et appuis pour l'ombre au sol
-  montre(cam) { const d = cam.position.distanceTo(this.g.position), pres = d < this.o.loin; this.proche.visible = pres; this.loin.visible = !pres; this.g.visible = EFFACE.value.x < 1 && this.g.position.z < cam.position.z+1; const y = sol(this.g.position.z)+SEMELLE, A = APPUIS.value;
+  montre(cam, regard) { const d = cam.position.distanceTo(this.g.position), pres = d < this.o.loin; this.proche.visible = pres; this.loin.visible = !pres; CORPS.center.copy(this.g.position).y += 1; this.la = EFFACE.value.x < 1 && this.g.position.z < cam.position.z+1; this.g.visible = this.la && regard.boule(CORPS); const y = sol(this.g.position.z)+SEMELLE, A = APPUIS.value;
     if (!this.g.visible) { for (const a of A) a.z = 9; return; }
     ['r', 'l'].forEach((c, i) => { this['orteil_'+c].getWorldPosition(this.v); const x = this.v.x, z = this.v.z, h = this.v.y; this['pied_'+c].getWorldPosition(this.v); A[i].set(x*.55+this.v.x*.45, z*.55+this.v.z*.45, Math.max(0, h-y-.035)); }); this.bassin.getWorldPosition(this.v); A[2].set(this.v.x, this.v.z, this.v.y-y); }
 }
